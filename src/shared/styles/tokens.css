@@ -1,0 +1,12 @@
+@theme {
+  --font-sans: 'Inter Variable', Arial, sans-serif;
+  --font-display: 'Barlow Condensed', Impact, sans-serif;
+  --color-base: #060806;
+  --color-card: #151814;
+  --color-line: #32372e;
+  --color-muted: #abb2a3;
+  --color-paper: #e2ead9;
+  --color-accent: #c1fa43;
+  --color-error: #ff998d;
+  --text-shadow-stage: 0 1px 3px #000, 0 2px 12px #000a, 0 0 18px #0006;
+}

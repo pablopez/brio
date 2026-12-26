@@ -1,0 +1,138 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { StoredWorkout } from '@/entities/workout'
+import { I18nProvider } from '@/shared/i18n'
+import { WorkoutEditor } from './WorkoutEditor'
+
+const workout: StoredWorkout = {
+  id: 'existing',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  source: 'imported',
+  schemaVersion: 1,
+  name: 'Fuerza',
+  author: 'Ana',
+  tags: ['tren, superior', 'casa'],
+  repeat: 2,
+  hiit: [
+    { type: 'work', exercise: 'Flexiones', duration: 30 },
+    { type: 'rest', exercise: 'Descanso', duration: 10 },
+  ],
+}
+
+function openEditor(existing?: StoredWorkout) {
+  const onSave = vi.fn().mockResolvedValue(undefined)
+  const onCancel = vi.fn()
+  render(<WorkoutEditor workout={existing} onSave={onSave} onCancel={onCancel} />)
+  const user = userEvent.setup()
+  const click = (name: string | RegExp) => user.click(screen.getByRole('button', { name }))
+  return { onSave, onCancel, user, click, total: screen.getByLabelText('Duración total') }
+}
+
+describe('WorkoutEditor', () => {
+  it('crea el ejemplo del RFC y normaliza las etiquetas, incluida la última sin coma', async () => {
+    const { user, click, total, onSave } = openEditor()
+    expect(total).toHaveTextContent('04:00')
+    fireEvent.change(screen.getByLabelText(/^Nombre/), { target: { value: 'Tabata Core 4m' } })
+    fireEvent.change(screen.getByLabelText('Autor'), { target: { value: ' Pablo ' } })
+    await user.click(screen.getByLabelText(/^Etiquetas/))
+    await user.paste('hiit, core')
+    await user.keyboard('{Enter}')
+    await user.paste('hiit, sin-material')
+    expect(onSave).not.toHaveBeenCalled()
+    fireEvent.change(screen.getByLabelText('Ejercicio del intervalo 1'), { target: { value: 'Plancha frontal' } })
+    await click('Guardar entrenamiento')
+    expect(onSave).toHaveBeenCalledExactlyOnceWith({
+      name: 'Tabata Core 4m',
+      author: 'Pablo',
+      repeat: 4,
+      tags: ['hiit', 'core', 'sin-material'],
+      hiit: [
+        { type: 'work', exercise: 'Plancha frontal', duration: 40 },
+        { type: 'rest', exercise: 'Descanso', duration: 20 },
+      ],
+    })
+  })
+
+  it('reordena, añade y quita filas sin mutar el entrenamiento original', async () => {
+    const { click, total, onSave, user } = openEditor(workout)
+    expect(total).toHaveTextContent('01:20')
+    await click('Añadir una ronda')
+    expect(total).toHaveTextContent('02:00')
+    await click('Subir intervalo 2')
+    expect(screen.getByLabelText('Ejercicio del intervalo 2')).toHaveValue('Flexiones')
+    await click('Eliminar intervalo 1')
+    expect(screen.getByRole('button', { name: 'Eliminar intervalo 1' })).toBeDisabled()
+    await click('Añadir intervalo')
+    expect(screen.getByRole('button', { name: 'Descanso, intervalo 2', pressed: true })).toBeVisible()
+    await click('Trabajo, intervalo 2')
+    expect(screen.getByRole('button', { name: 'Trabajo, intervalo 2', pressed: true })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Descanso, intervalo 2', pressed: false })).toBeVisible()
+    await user.type(screen.getByLabelText('Ejercicio del intervalo 2'), 'Saltos')
+    await click('Quitar etiqueta casa')
+    expect(total).toHaveTextContent('02:30')
+    await click('Guardar cambios')
+    expect(onSave).toHaveBeenCalledExactlyOnceWith({
+      name: 'Fuerza', author: 'Ana', tags: ['tren, superior'], repeat: 3,
+      hiit: [workout.hiit[0], { type: 'work', duration: 20, exercise: 'Saltos' }],
+    })
+    expect(workout.repeat).toBe(2)
+    expect(workout.hiit[1].exercise).toBe('Descanso')
+  })
+
+  it('identifica y enfoca el primer campo inválido y no guarda datos parciales', async () => {
+    const { click, total, onSave } = openEditor(workout)
+    const name = screen.getByLabelText(/^Nombre/)
+    const seconds = screen.getByLabelText('Segundos del intervalo 2')
+    fireEvent.change(name, { target: { value: 'a'.repeat(21) } })
+    fireEvent.change(seconds, { target: { value: 0 } })
+    expect(total).toHaveTextContent('--:--')
+    await click('Guardar cambios')
+    expect(name).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent(/20 caracteres/)
+    fireEvent.change(name, { target: { value: 'Tabata' } })
+    await click('Guardar cambios')
+    expect(seconds).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent(/Intervalo 2/)
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('mantiene los datos si falla la persistencia y permite cancelar', async () => {
+    const { onSave, onCancel, click } = openEditor(workout)
+    onSave.mockRejectedValueOnce(new Error('Sin espacio disponible.'))
+    await click('Guardar cambios')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sin espacio disponible.')
+    expect(screen.getByLabelText(/^Nombre/)).toHaveValue('Fuerza')
+    await click('Volver sin guardar')
+    expect(onCancel).toHaveBeenCalledOnce()
+    expect(onSave).toHaveBeenCalledOnce()
+  })
+
+  it('traduce los nuevos descansos y los errores sin modificar los textos guardados', async () => {
+    const user = userEvent.setup()
+    const onSave = vi.fn().mockResolvedValue(undefined)
+    localStorage.setItem('brio:locale', 'en')
+    try {
+      render(
+        <I18nProvider>
+          <WorkoutEditor workout={workout} onSave={onSave} onCancel={vi.fn()} />
+        </I18nProvider>,
+      )
+    } finally {
+      localStorage.removeItem('brio:locale')
+    }
+
+    expect(screen.getByRole('heading', { name: 'Edit workout' })).toBeVisible()
+    expect(screen.getByLabelText('Exercise for interval 2')).toHaveValue('Descanso')
+    await user.click(screen.getByRole('button', { name: 'Add interval' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Interval 3. Enter an exercise.')
+    await user.click(screen.getByRole('button', { name: 'Rest, interval 3' }))
+    expect(screen.getByLabelText('Exercise for interval 3')).toHaveValue('Rest')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+      hiit: [...workout.hiit, { type: 'rest', exercise: 'Rest', duration: 40 }],
+    }))
+  })
+})

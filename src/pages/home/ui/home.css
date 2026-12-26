@@ -1,0 +1,70 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 1264px;
+  margin-inline: auto;
+  padding-inline: max(clamp(20px, 5vw, 64px), env(safe-area-inset-left)) max(clamp(20px, 5vw, 64px), env(safe-area-inset-right));
+}
+.home-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: calc(clamp(20px, 4dvh, 36px) + env(safe-area-inset-top));
+}
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  text-align: center;
+  padding-top: 24px;
+  padding-bottom: calc(clamp(46px, 10dvh, 108px) + env(safe-area-inset-bottom));
+}
+.runner {
+  display: grid;
+  place-items: center;
+  width: min(100%, 48dvh, 462px);
+  aspect-ratio: 400 / 256;
+  margin: 0 0 clamp(18px, 3dvh, 32px);
+  transform: translateX(-3.5%);
+  user-select: none;
+  pointer-events: none;
+}
+.runner img { width: 100%; height: auto }
+@media (prefers-reduced-motion: reduce) {
+  .runner { transform: none }
+  .runner img { width: 60%; aspect-ratio: 1 }
+}
+.welcome h1 { color: var(--color-accent); font-size: clamp(29px, min(9.3vw, 7.3dvh), 66px); line-height: 1.05 }
+.welcome p {
+  margin: 14px auto 0;
+  max-width: 370px;
+  font-size: clamp(14px, 3.8vw, 16px);
+  letter-spacing: -.014em;
+  line-height: 1.55;
+  text-wrap: balance;
+  color: var(--color-muted);
+}
+.welcome-actions { display: grid; width: min(100%, 340px); gap: 12px; margin-top: clamp(24px, 4dvh, 40px) }
+.welcome-actions .btn { min-height: 56px; font-size: 16px }
+.library { padding: clamp(44px, 9vh, 100px) 0 calc(70px + env(safe-area-inset-bottom)) }
+.library-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 32px }
+.library h1 { color: var(--color-accent); font-size: clamp(32px, 9vw, 52px) }
+.library-actions { display: flex; flex-wrap: wrap; gap: 12px }
+@media (max-width: 600px) {
+  .home-top .display { font-size: 32px }
+  .welcome { padding-bottom: calc(12dvh + env(safe-area-inset-bottom)) }
+  .welcome p { max-width: 335px }
+  .library-actions { width: 100%; gap: 8px }
+  .library-actions .btn { padding-inline: 8px; font-size: 13px; flex-grow: 1; min-height: 46px; gap: 5px }
+  .library-actions .btn svg { width: 17px }
+}
+@media (max-height: 650px) {
+  .welcome { padding-bottom: 24px }
+  .runner { width: min(76%, 39dvh); margin-bottom: 18px }
+  .welcome p { margin-top: 10px }
+  .welcome-actions { margin-top: 20px; gap: 10px }
+  .welcome-actions .btn { min-height: 48px }
+}

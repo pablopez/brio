@@ -1,1 +1,34 @@
-# brio
+# Brio
+
+Temporizador HIIT para móvil. Permite crear, editar y guardar rutinas en el navegador, entrenar sin conexión e intercambiar archivos JSON. La interfaz se inicia en español. En **Ajustes → Idioma** puedes elegir inglés.
+
+## Probar la aplicación
+
+Usa Node.js 22.18 o posterior y npm. Desde la raíz del proyecto ejecuta lo siguiente.
+
+```sh
+npm ci
+npm run dev
+```
+
+Abre la dirección que muestra Vite. Crea un entrenamiento o importa [Tabata Core 4m](docs/tabata-core-4m.json). El corredor indica trabajo y el personaje dormido indica descanso. La cortina verde y los avisos se reinician en cada intervalo. Toca la pantalla para pausar y abre el menú para editar, exportar o salir.
+
+Los entrenamientos y las preferencias se guardan por navegador y origen. Exporta una copia antes de borrar los datos del sitio o cambiar de dispositivo. El JSON contiene exclusivamente la rutina. La descarga por URL necesita conexión y un servidor que permita la lectura desde el navegador.
+
+## PWA y pruebas
+
+```sh
+npm run build
+npm run preview
+```
+
+La compilación de producción en `dist/` incluye el service worker. La instalación y el modo sin conexión requieren HTTPS o un servidor en localhost. Abre la aplicación una vez con conexión y consulta **Ajustes → Sobre la app** para comprobar el estado de la caché. Los cambios de versión se aplican desde Ajustes, fuera de la sesión.
+
+| Comando | Comprobación |
+| --- | --- |
+| `npm test` | Dominio, temporizador, audio, pantalla encendida, almacenamiento, intercambio JSON e interfaz en ambos idiomas. |
+| `npm run lint` | ESLint y fronteras de dependencias con Steiger. |
+| `npm run build` | TypeScript en modo estricto y compilación de producción con Vite y Workbox. |
+| `npm run test:browser` | Prueba de la compilación en Chrome local con Playwright, dos tamaños de móvil y recarga sin red. Requiere Chrome y una compilación previa. |
+
+Consulta la [especificación técnica](docs/TECHNICAL_SPEC.md) para ver el contrato JSON, la arquitectura y los criterios de aceptación.

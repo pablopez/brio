@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 256" width="400" height="256">
+  <title>El corredor de Brio</title>
+  <style>
+    .lime { fill: #c1fa43 }
+    .ink { fill: #060806 }
+    /* Every joint pivots at the local origin. The second side follows half a stride later. */
+    .body, .arm, .forearm, .thigh, .shin {
+      transform-origin: 0 0;
+      animation: spring .76s linear infinite;
+    }
+    .arm { animation-name: swing }
+    .forearm { animation-name: elbow }
+    .thigh { animation-name: stride }
+    .shin { animation-name: knee }
+    .opposite, .opposite > g > .forearm, .opposite > g > .shin { animation-delay: -.38s }
+    @keyframes spring {
+      0%,50%,100% { transform: translateY(-5px) }
+      12.5%,37.5%,62.5%,87.5% { transform: translateY(-2px) }
+      21%,29%,71%,79% { transform: translateY(3px) }
+      25%,75% { transform: translateY(4px) }
+    }
+    @keyframes swing {
+      0%,100% { transform: rotate(-41deg) }
+      8%,92% { transform: rotate(-34deg) }
+      25%,75% { transform: rotate(20deg) }
+      42%,58% { transform: rotate(84deg) }
+      50% { transform: rotate(94deg) }
+    }
+    @keyframes elbow {
+      0%,100% { transform: rotate(-91deg) }
+      20%,80% { transform: rotate(-83deg) }
+      39%,61% { transform: rotate(-68deg) }
+      50% { transform: rotate(-48deg) }
+    }
+    @keyframes stride {
+      0%,100% { transform: rotate(-79deg) }
+      12.5% { transform: rotate(-52deg) }
+      18.75% { transform: rotate(-33deg) }
+      25% { transform: rotate(-22deg) }
+      31.25% { transform: rotate(0deg) }
+      37.5% { transform: rotate(24deg) }
+      43.75%,50% { transform: rotate(36deg) }
+      62.5% { transform: rotate(19deg) }
+      75% { transform: rotate(-28deg) }
+      87.5% { transform: rotate(-66deg) }
+    }
+    @keyframes knee {
+      0%,100% { transform: rotate(100deg) }
+      12.5% { transform: rotate(43deg) }
+      18.75% { transform: rotate(28deg) }
+      25% { transform: rotate(46deg) }
+      31.25% { transform: rotate(33deg) }
+      37.5% { transform: rotate(10deg) }
+      43.75% { transform: rotate(30deg) }
+      50% { transform: rotate(74deg) }
+      62.5% { transform: rotate(116deg) }
+      75% { transform: rotate(126deg) }
+      87.5% { transform: rotate(122deg) }
+    }
+    .streak { animation: stream 1.14s linear infinite }
+    .fast { animation-delay: -.35s; animation-duration: .76s }
+    .late { animation-delay: -.7s }
+    @keyframes stream {
+      0% { opacity: 0; transform: translateX(37px) }
+      20%,70% { opacity: 1 }
+      100% { opacity: 0; transform: translateX(-36px) }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-play-state: paused !important }
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <circle cx="2" cy="2" r="1.1" class="lime"/>
+    </pattern>
+    <mask id="cut">
+      <circle cx="214" cy="128" r="109" fill="white"/>
+      <path d="M92 68h74l-74 7zM80 114h67l-67 9zM82 141h99l-99 5zM100 178h62l-62 6zM109 203h75l-75 7z"/>
+    </mask>
+  </defs>
+
+  <path fill="url(#dots)" opacity=".55" d="M60 106 133 51l73-26-56 81zm-9 83 105-54 21 86zM309 94l47 63-37 34-65 28z"/>
+  <g class="lime">
+    <path d="M79 52 159 48v4zM43 83l113-7-3 7zM9 102l120-5v5zM63 131l75-8v8zM27 169l116-7v7zM83 193l66-5v5zM301 64l42-4-40 1zM283 207l67-5h-62z"/>
+    <path class="streak" d="M36 58h87l-75 3zM303 113l54-4h-57zM115 216l55-3v3z"/>
+    <path class="streak fast" d="M41 154l61-6v6zM55 120l58-4v4zM308 171l41-2h-38z"/>
+    <path class="streak late" d="M66 183l44-3v3zM40 95l45-4v4zM299 86l43-3h-41z"/>
+    <path d="M100 15h225v225H100z" mask="url(#cut)"/>
+  </g>
+
+  <g transform="translate(104 15) scale(.92)">
+    <g class="body ink">
+      <circle cx="161" cy="56" r="16.5"/>
+      <path d="M124 78c8-11 30 3 23 16l-30 44c-9 14-31 0-22-13z"/>
+      <g transform="translate(137 87)" fill="none" stroke="#060806" stroke-width="15" stroke-linecap="round">
+        <g class="arm opposite">
+          <path d="M0 0v41"/>
+          <g transform="translate(0 41)"><path class="forearm" d="M0 0v36"/></g>
+        </g>
+        <g class="arm">
+          <path d="M0 0v41"/>
+          <g transform="translate(0 41)"><path class="forearm" d="M0 0v36"/></g>
+        </g>
+      </g>
+      <g transform="translate(106 131)" fill="none" stroke="#060806" stroke-linecap="round">
+        <g class="thigh opposite">
+          <path stroke-width="22" d="M0 0v45"/>
+          <g transform="translate(0 45)"><path class="shin" stroke-width="17" d="M0 0v44"/></g>
+        </g>
+        <g class="thigh">
+          <path stroke-width="22" d="M0 0v45"/>
+          <g transform="translate(0 45)"><path class="shin" stroke-width="17" d="M0 0v44"/></g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

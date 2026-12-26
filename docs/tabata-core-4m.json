@@ -1,0 +1,10 @@
+{
+  "name": "Tabata Core 4m",
+  "tags": ["hiit", "core", "sin-material"],
+  "author": "Pablo",
+  "repeat": 4,
+  "hiit": [
+    { "exercise": "Plancha frontal", "duration": 40, "type": "work" },
+    { "exercise": "Descanso", "duration": 20, "type": "rest" }
+  ]
+}
