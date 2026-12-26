@@ -27,9 +27,10 @@ describe('Contrato de entrenamiento', () => {
   })
 
   it.each([
-    [{ name: 'x'.repeat(21) }, ['name']],
+    [{ name: 'x'.repeat(41) }, ['name']],
     [{ name: '   ' }, ['name']],
-    [{ author: '   ' }, ['author']],
+    [{ author: 12 }, ['author']],
+    [{ hiit: [{ ...workout.hiit[0], exercise: 'x'.repeat(41) }] }, ['hiit', 0, 'exercise']],
     [{ repeat: 0 }, ['repeat']],
     [{ repeat: 1.5 }, ['repeat']],
     [{ repeat: 5001 }, ['repeat']],
@@ -47,6 +48,14 @@ describe('Contrato de entrenamiento', () => {
   it('rechaza entradas desmesuradas antes de recorrer los intervalos o expandir las rondas', () => {
     expect(() => parseWorkout({ ...workout, hiit: Array(10_001).fill(null) })).toThrow(/10.000/)
     expect(() => buildWorkoutTimeline({ ...workout, repeat: 1e9 })).toThrow(/10.000/)
+  })
+
+  it('admite 40 caracteres en ambos nombres y normaliza autores ausentes o en blanco', () => {
+    for (const author of [undefined, null, '', '  ']) {
+      const name = 'á'.repeat(40)
+      const result = parseWorkout({ ...workout, name, author, hiit: [{ ...workout.hiit[0], exercise: name }] })
+      expect(result).toMatchObject({ name, author: 'Anónimo', hiit: [{ exercise: name }] })
+    }
   })
 })
 

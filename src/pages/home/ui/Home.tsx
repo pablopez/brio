@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, Settings, Upload } from 'lucide-react'
-import type { StoredWorkout, WorkoutPayload } from '@/entities/workout'
+import type { StoredWorkout, Routine } from '@/entities/workout'
 import { WorkoutList } from '@/widgets/workout-list'
 import { SessionMenu } from '@/widgets/session-menu-overlay'
 import type { Preferences } from '@/shared/config'
@@ -15,7 +15,7 @@ interface HomeProps {
   onStart: (workout: StoredWorkout) => void
   onEdit: (workout?: StoredWorkout) => void
   onDelete: (workout: StoredWorkout) => Promise<void>
-  onImport: (workout: WorkoutPayload, source: 'remote' | 'imported') => Promise<void>
+  onImport: (workout: Routine, source: 'remote' | 'imported') => Promise<void>
 }
 
 export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImport }: HomeProps) {
@@ -30,7 +30,7 @@ export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImpor
         {empty ? t('Crear entrenamiento', 'Create workout') : t('Nuevo entrenamiento', 'New workout')}
       </button>
       <button className="btn btn-secondary" onClick={() => setDialog('import')}>
-        <Upload size={19} />{t('Importar JSON', 'Import JSON')}
+        <Upload size={19} />{t('Importar', 'Import')}
       </button>
     </div>
   )

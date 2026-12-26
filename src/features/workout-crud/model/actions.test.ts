@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LocalWorkoutRepository, type WorkoutPayload } from '@/entities/workout'
+import { brioCodec, LocalWorkoutRepository, parseRoutine, type WorkoutPayload } from '@/entities/workout'
 import { deleteWorkout, saveWorkout } from './actions'
 
 const payload: WorkoutPayload = {
@@ -17,6 +17,31 @@ afterEach(() => {
 })
 
 describe('Biblioteca local', () => {
+  it('conserva los comentarios hasta que el entrenamiento se modifica', async () => {
+    const raw = '# original\nname: Día 1\nmusic: https://example.com/hiit\n40s Plancha'
+    const parsed = parseRoutine(raw)
+    if (!parsed.ok) throw new Error('Error de importación')
+    const first = await saveWorkout(repository, parsed.routine, undefined, 'imported')
+    const stored = await repository.getById(first.id)
+    expect(stored?.rawSource).toBe(raw)
+    const unchanged = await saveWorkout(repository, first, stored)
+    expect(brioCodec.serialize(unchanged)).toBe(raw)
+    const updated = await saveWorkout(repository, { ...first, name: 'Otro' }, unchanged)
+    expect(updated.rawSource).toBeUndefined()
+    expect(brioCodec.serialize(updated)).toContain('name: Otro')
+    expect(brioCodec.serialize(updated)).toContain('music: https://example.com/hiit')
+  })
+
+  it('recupera nombres históricos largos sin alterar los datos ni bloquear la biblioteca', async () => {
+    const first = await saveWorkout(repository, payload)
+    const old = { ...first, hiit: [{ ...first.hiit[0], exercise: 'A'.repeat(60) }] }
+    localStorage.setItem('brio:workout:' + first.id, JSON.stringify(old))
+    expect(await repository.list()).toEqual([old])
+    await expect(saveWorkout(repository, old, old)).rejects.toThrow('40 caracteres')
+    await saveWorkout(repository, payload, old)
+    expect((await repository.list())[0].hiit).toEqual(payload.hiit)
+  })
+
   it('genera identificadores locales y conserva la identidad y el origen al editar', async () => {
     vi.useFakeTimers()
     const first = await saveWorkout(repository, payload)

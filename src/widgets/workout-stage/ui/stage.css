@@ -21,8 +21,9 @@
 .curtain { position: absolute; inset: 0; transform-origin: bottom; transform: scaleY(var(--workout-progress, 0)); background: var(--color-accent); will-change: transform }
 .stage-corner { position: absolute; left: var(--pad-l); top: var(--pad-t); z-index: 1 }
 .stage-summary, .stage-hint { position: absolute; inset-inline: 5%; overflow-wrap: anywhere }
-.stage-summary { bottom: 69% }
+.stage-summary { bottom: 69%; max-height: calc(31dvh - var(--pad-t) - 48px) }
 .stage-summary h1, .stage-end h1 { font-size: min(12vw, 9dvh, 86px) }
+.stage-summary h1 { font-size: min(8.5vw, 5.3dvh, 68px); text-wrap: balance }
 .stage-summary p, .stage-end p { margin-top: 16px; font-size: clamp(14px, 2vw, 19px); font-weight: 500; font-variant-numeric: tabular-nums }
 .stage-summary p, .stage-hint { color: var(--color-accent) }
 .stage-hint { bottom: calc(8% + var(--pad-b)); font-size: 15px }
@@ -55,11 +56,11 @@
 .stage-phase svg { width: 77%; height: auto }
 .stage-center { min-width: 0 }
 .stage-center h1 {
-  font-size: min(10vw, 9dvh);
+  font-size: min(8.5vw, 7dvh);
   line-height: 1.08;
   overflow-wrap: anywhere;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   padding: .08em;
@@ -81,6 +82,8 @@
 .stage-end h1 { color: black }
 .stage-end :focus-visible { outline-color: black }
 @media (max-height: 490px) {
+  .stage-summary { bottom: 70%; max-height: none; inset-inline: 14% }
+  .stage-summary h1 { font-size: min(4vw, 5.8dvh) }
   .stage { --pad-t: max(8px, env(safe-area-inset-top)); --pad-b: max(8px, env(safe-area-inset-bottom)) }
   .stage-hint { bottom: var(--pad-b) }
   .stage-summary p { margin-top: 5px }

@@ -1,6 +1,8 @@
 export {
   durationSeconds,
   MAX_WORKOUT_BYTES,
+  MAX_NAME_LENGTH,
+  needsShorterNames,
   parseWorkout,
   workoutSchema,
   type Interval,
@@ -10,3 +12,5 @@ export {
 export { buildWorkoutTimeline, type TimelineSegment, type WorkoutTimeline } from './model/timeline'
 export type { WorkoutRepository } from './model/repository'
 export { LocalWorkoutRepository } from './api/local-workout-repository'
+export type { ParseError, ParseResult, Routine, RoutineCodec } from './model/codec'
+export { brioCodec, jsonCodec, detectFormat, parseRoutine } from './lib/codecs'

@@ -15,6 +15,29 @@ beforeEach(() => {
 })
 afterEach(() => { localStorage.clear() })
 
+it('permite corregir el texto pegado, guardar y abrir el panel para compartir', async () => {
+  mount()
+  await screen.findByText('Importar')
+  click('Importar')
+  click('Pegar texto')
+  const pasted = screen.getByLabelText('Texto de la rutina')
+  fireEvent.change(pasted, { target: { value: 'name: X\n40x Error\n20 Error' } })
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(dialog.getByRole('button', { name: 'Importar' }))
+  expect(dialog.getByRole('alert')).toHaveTextContent('Línea 2')
+  fireEvent.click(dialog.getByText('Línea 2:'))
+  expect(pasted).toHaveFocus()
+  expect((pasted as HTMLTextAreaElement).selectionStart).toBe(8)
+  expect(await repo.list()).toHaveLength(0)
+  fireEvent.change(pasted, { target: { value: 'name: Circuito\n@repeat 2 between 30s\n40s/20s Saltos' } })
+  fireEvent.click(dialog.getByRole('button', { name: 'Importar' }))
+  await screen.findByText('02:30')
+  expect(screen.getByText('Anónimo')).toBeVisible()
+  click('Compartir Circuito')
+  expect(screen.getByRole('link', { name: 'WhatsApp' })).toBeVisible()
+  expect(screen.getByText('Descargar archivo (.brio)')).toBeVisible()
+})
+
 it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del usuario', async () => {
   const first = mount()
   await screen.findByText('Crear entrenamiento')
@@ -32,7 +55,7 @@ it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del us
   expect(screen.getByRole('button', { name: 'Rest, interval 2' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByLabelText('Exercise for interval 2')).toHaveValue('Rest')
   click('Save workout')
-  expect(screen.getByRole('alert')).toHaveTextContent('The name must be between 1 and 20 characters.')
+  expect(screen.getByRole('alert')).toHaveTextContent('The name must be between 1 and 40 characters.')
   input(/^Name/, 'Rutina')
   input(/^Author/, 'Pablo')
   input(/^Exercise for interval 1$/, 'Sentadillas')
@@ -105,9 +128,9 @@ it('crea y conserva una sesión, permite cancelar la edición en pausa y reinici
 
 it('rechaza un archivo roto sin guardar, importa otro y mantiene la pausa al cerrar el menú', async () => {
   mount()
-  await screen.findByText('Importar JSON')
-  click('Importar JSON')
-  const load = (text: string) => fireEvent.change(screen.getByLabelText('Archivo JSON'), {
+  await screen.findByText('Importar')
+  click('Importar')
+  const load = (text: string) => fireEvent.change(screen.getByLabelText('Archivo de entrenamiento'), {
     target: { files: [new File([text], 'entrenamiento.json', { type: 'application/json' })] },
   })
   load('{')

@@ -16,6 +16,8 @@ Brio es una aplicación web progresiva (PWA) para crear, guardar y ejecutar entr
 
 El mismo esquema de Zod valida en tiempo de ejecución los entrenamientos importados, descargados y exportados. `name` identifica el entrenamiento y `exercise` contiene el texto que aparece en cada intervalo.
 
+`parseRoutine` selecciona el códec JSON si el primer carácter significativo es `{`. Para el resto se aplica la [gramática de Brio](BRIO_FORMAT.md). Ambos producen el mismo modelo validado. Los bloques de un archivo `.brio` se expanden antes de construir la línea temporal.
+
 ```json
 {
   "name": "Tabata Core 4m",
@@ -41,12 +43,13 @@ El mismo esquema de Zod valida en tiempo de ejecución los entrenamientos import
 
 | Campo | Tipo | Regla |
 | --- | --- | --- |
-| `name` | `string` | Entre 1 y 20 caracteres después de aplicar `trim()`. |
+| `name` | `string` | Entre 1 y 40 caracteres después de aplicar `trim()`. |
 | `tags` | `string[]` | Recortar cada etiqueta, descartar las vacías y eliminar duplicados. Se admite `[]`. |
-| `author` | `string` | Nombre o alias obligatorio. No puede quedar vacío al recortarlo. |
+| `author` | `string` | Nombre o alias. Si se omite o queda vacío, se normaliza a «Anónimo». |
+| `musicUrl` | `string` | URL HTTPS opcional. Corresponde a `music` en el formato de texto. |
 | `repeat` | `number` | Entero positivo. Indica el número total de rondas. |
 | `hiit` | `Interval[]` | Secuencia ordenada de al menos un intervalo. |
-| `Interval.exercise` | `string` | Texto obligatorio y no vacío después de recortarlo. |
+| `Interval.exercise` | `string` | Entre 1 y 40 caracteres después de recortar espacios. |
 | `Interval.duration` | `number` | Duración en segundos enteros, con un mínimo de 1. |
 | `Interval.type` | `'work' \| 'rest'` | Fase de trabajo o descanso. |
 
@@ -56,7 +59,7 @@ Para evitar que un archivo agote la memoria del dispositivo, la v1 admite hasta 
 
 ### 2.3. Datos públicos y metadatos locales
 
-`WorkoutPayload` contiene exclusivamente los campos del ejemplo. `StoredWorkout` amplía el contrato con los datos que necesita el repositorio.
+`WorkoutPayload` contiene los campos del ejemplo y el enlace opcional de música. `StoredWorkout` amplía el contrato con los datos que necesita el repositorio.
 
 ```ts
 type StoredWorkout = WorkoutPayload & {
@@ -65,6 +68,8 @@ type StoredWorkout = WorkoutPayload & {
   updatedAt: string
   source: 'local' | 'imported' | 'remote'
   schemaVersion: 1
+  sourceFormat?: 'json' | 'brio'
+  rawSource?: string
 }
 ```
 
@@ -93,7 +98,9 @@ Los tiempos de la tabla son absolutos desde el comienzo de la sesión. Al llegar
 
 ### 3.1. Inicio · Biblioteca
 
-Con la biblioteca vacía, la portada muestra el corredor animado de Brio sobre dos acciones centradas. **Crear entrenamiento** es la acción principal e **Importar JSON** permite seleccionar un archivo local o introducir la URL del entrenamiento.
+Con la biblioteca vacía, la portada muestra el corredor animado de Brio sobre dos acciones centradas. **Crear entrenamiento** es la acción principal e **Importar** permite seleccionar un archivo, pegar texto o introducir una URL.
+
+**Compartir** abre el panel de la tarjeta y genera el mensaje localmente. WhatsApp y Email reciben el resumen comentado y el bloque de texto. La copia y descarga de `.brio` conservan la fuente original mientras los datos públicos sigan intactos. Una edición invalida esa copia y el serializador genera un texto actualizado. Los metadatos nunca se exportan al JSON.
 
 Con entrenamientos guardados, una barra de acciones permite crear e importar rutinas. El listado se puede filtrar por etiquetas. Cada tarjeta muestra el nombre, el autor, las etiquetas, el número de rondas y la duración total en `mm:ss`. Tocar la tarjeta abre el reproductor en `ready`. Los controles de edición y eliminación funcionan de forma independiente.
 
@@ -301,7 +308,8 @@ Los siguientes casos sirven de referencia para las pruebas de dominio con Vitest
 | Abrir Brio con la biblioteca vacía | El icono y la marca muestran el corredor dentro del círculo verde lima. El arranque y la portada animan la figura y los haces de velocidad. |
 | Activar la reducción de movimiento del dispositivo | La identidad visual se muestra sin animaciones decorativas y se conservan los tiempos y avisos del entrenamiento. |
 | Importar y volver a exportar el ejemplo | Se conservan los cinco campos públicos y el orden de los intervalos. Ningún metadato local aparece en el archivo. |
-| Importar una rutina con nombre de 21 caracteres, `hiit` vacío o duración cero | Cada error impide guardar e identifica el campo afectado. La biblioteca permanece intacta. |
+| Importar una rutina con nombre de entrenamiento o de intervalo de 41 caracteres, `hiit` vacío o duración cero | Cada error impide guardar e identifica el campo afectado. La biblioteca permanece intacta. |
+| Importar la rutina de referencia de 45 minutos | Se obtienen 77 intervalos y 2.700 segundos, con tres descansos adicionales entre repeticiones. |
 | Ejecutar las cuatro rondas del ejemplo | Hay ocho intervalos, 24 avisos breves y ocho señales de cierre. La última coincide con el final en `04:00`. |
 | Pausar la primera plancha a los 20 s y esperar 10 s | El contador permanece en `00:20` y la mitad inferior sigue verde lima. Tras reanudar, el siguiente aviso llega al cabo de 10 s de actividad, sin repetir el del 50 %. |
 | Pasar de 39,9 s a 40,1 s entre dos actualizaciones | Se emite una sola señal de cierre. El descanso muestra `00:20` y la cortina refleja los 0,1 s transcurridos del nuevo intervalo. |

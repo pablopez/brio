@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Download, Pencil, Play, Repeat2, Timer, Trash2 } from 'lucide-react'
-import { durationSeconds, type StoredWorkout } from '@/entities/workout'
+import { durationSeconds, needsShorterNames, type StoredWorkout } from '@/entities/workout'
+import { ShareRoutineControl } from '@/features/share-routine'
 import { exportWorkout } from '@/features/workout-transfer'
 import { useI18n, translateError } from '@/shared/i18n'
 import { Dialog } from '@/shared/ui'
@@ -41,14 +42,18 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-[22px] leading-tight font-bold tracking-tight wrap-anywhere">
-                  <button className="text-left after:absolute after:inset-0 after:rounded-[22px]" onClick={() => onStart(item)}>{item.name}</button>
+                  <button className="text-left after:absolute after:inset-0 after:rounded-[22px]" onClick={() => needsShorterNames(item) ? onEdit(item) : onStart(item)}>{item.name}</button>
                 </h2>
                 <p className="mt-1 truncate text-sm text-muted">{item.author}</p>
               </div>
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-[#101110]">
-                <Play className="ml-0.5" size={20} fill="currentColor" />
+                {needsShorterNames(item) ? <Pencil size={20} /> : <Play className="ml-0.5" size={20} fill="currentColor" />}
               </span>
             </div>
+            {needsShorterNames(item) && <p className="notice mt-3">{t(
+              'Acorta los ejercicios a 40 caracteres para iniciar. Puedes descargar el JSON original.',
+              'Shorten exercise names to 40 characters to start. You can download the original JSON.',
+            )}</p>}
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] font-medium tabular-nums">
               <span className="flex items-center gap-2"><Timer size={17} className="text-muted" />{formatTime(durationSeconds(item))}</span>
               <span className="flex items-center gap-2">
@@ -64,6 +69,7 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
                 <Pencil size={16} />{t('Editar', 'Edit')}
               </button>
               <div className="relative -mr-2 flex">
+                {!needsShorterNames(item) && <ShareRoutineControl routine={item} />}
                 <button className="icon-btn hover:text-paper" aria-label={t('Exportar ', 'Export ') + item.name}
                   title={t('Exportar JSON', 'Export JSON')} onClick={() => exportWorkout(item)}><Download size={18} /></button>
                 <button className="icon-btn hover:text-error" aria-label={t('Eliminar ', 'Delete ') + item.name}

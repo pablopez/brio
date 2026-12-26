@@ -5,9 +5,11 @@ describe('translateError', () => {
   it.each([
     ['No hay espacio suficiente en el navegador. Libera espacio y vuelve a intentarlo.', /storage space/],
     ['Un entrenamiento guardado contiene JSON dañado. Se ha conservado el original.', /original has been preserved/],
-    ['El nombre debe tener entre 1 y 20 caracteres.', /between 1 and 20 characters/],
+    ['El nombre debe tener entre 1 y 40 caracteres.', /between 1 and 40 characters/],
+    ['El ejercicio admite hasta 40 caracteres.', /up to 40 characters/],
+    ['Duración inválida «40x».', /Invalid duration “40x”/],
     ['Se admiten hasta 10.000 etiquetas.', /10,000 tags/],
-    ['El archivo JSON supera el límite de 1 MiB.', /JSON file exceeds the 1 MiB limit/],
+    ['El archivo supera el límite de 1 MiB.', /file exceeds the 1 MiB limit/],
     ['El archivo debe contener JSON válido en formato UTF-8.', /valid UTF-8 encoded JSON/],
     ['Este navegador no permite mantener la pantalla encendida.', /keep the screen on/],
     ['La pantalla podría apagarse durante el entrenamiento.', /screen may turn off/],

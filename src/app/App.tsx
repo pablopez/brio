@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { StoredWorkout, WorkoutPayload, WorkoutRepository } from '@/entities/workout'
+import type { StoredWorkout, Routine, WorkoutRepository } from '@/entities/workout'
 import { deleteWorkout, saveWorkout } from '@/features/workout-crud'
 import { useScreenPreference } from '@/features/always-on-display'
 import { Home } from '@/pages/home'
@@ -45,7 +45,7 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
   const editing = view.page === 'editor' || (view.page === 'session' && view.editing)
   useEffect(() => { window.scrollTo?.(0, 0) }, [view.page, editing])
 
-  async function save(payload: WorkoutPayload, existing?: StoredWorkout, source?: StoredWorkout['source']) {
+  async function save(payload: Routine, existing?: StoredWorkout, source?: StoredWorkout['source']) {
     const stored = await saveWorkout(repository, payload, existing, source)
     setWorkouts(items => [stored, ...(items ?? []).filter(item => item.id !== stored.id)])
     return stored

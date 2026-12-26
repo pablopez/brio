@@ -15,7 +15,15 @@ const english = new Map([
   // Validación del entrenamiento y de cada intervalo
   ['El entrenamiento no es válido.', 'The workout is invalid.'],
   ['Los datos del entrenamiento no son válidos.', 'The workout data is invalid.'],
-  ['El nombre debe tener entre 1 y 20 caracteres.', 'The name must be between 1 and 20 characters.'],
+  ['El nombre debe tener entre 1 y 40 caracteres.', 'The name must be between 1 and 40 characters.'],
+  ['El ejercicio admite hasta 40 caracteres.', 'Exercise names can have up to 40 characters.'],
+  ['Solo se permiten URLs HTTPS válidas.', 'Only valid HTTPS URLs are allowed.'],
+  ['El bloque @repeat está vacío.', 'The @repeat block is empty.'],
+  ['No hay un bloque @repeat abierto.', 'There is no open @repeat block.'],
+  ['La repetición debe ser un entero positivo.', 'The repeat count must be a positive whole number.'],
+  ['Se esperaba «between» seguido de una duración.', 'Expected “between” followed by a duration.'],
+  ['Usa JSON para conservar saltos de línea o etiquetas que contienen comas.', 'Use JSON to preserve line breaks or tags containing commas.'],
+  ['Usa JSON para conservar esta rutina.', 'Use JSON to save this workout.'],
   ['Indica el autor.', 'Enter the author’s name.'],
   ['Las etiquetas deben ser una lista de textos.', 'Tags must be a list of strings.'],
   ['Se admiten hasta 10.000 etiquetas.', 'You can add up to 10,000 tags.'],
@@ -33,16 +41,17 @@ const english = new Map([
   // Archivos y descargas
   ['El JSON debe contener un entrenamiento.', 'The JSON must contain a workout.'],
   ['El JSON del entrenamiento supera el límite de 1 MiB.', 'The workout JSON exceeds the 1 MiB limit.'],
-  ['El archivo JSON supera el límite de 1 MiB.', 'The JSON file exceeds the 1 MiB limit.'],
+  ['El archivo supera el límite de 1 MiB.', 'The file exceeds the 1 MiB limit.'],
+  ['El archivo debe usar codificación UTF-8.', 'The file must use UTF-8 encoding.'],
   ['El archivo debe contener JSON válido en formato UTF-8.', 'The file must contain valid UTF-8 encoded JSON.'],
   ['No se pudo leer el archivo. Vuelve a seleccionarlo.', 'Couldn’t read the file. Select it again.'],
   ['No se pudo importar el entrenamiento.', 'Couldn’t import the workout.'],
-  ['Indica la URL completa del archivo JSON.', 'Enter the full URL of the JSON file.'],
+  ['Indica la URL completa del archivo.', 'Enter the full URL of the file.'],
   ['Usa un enlace HTTP o HTTPS sin usuario ni contraseña.', 'Use an HTTP or HTTPS link without a username or password.'],
   ['El servidor no ha devuelto ningún archivo.', 'The server didn’t return a file.'],
   ['Descarga cancelada.', 'Download canceled.'],
-  ['No se pudo descargar el JSON. Comprueba la conexión y que el servidor permita la descarga desde Brio.',
-    'Couldn’t download the JSON file. Check your connection and make sure the server allows downloads from Brio.'],
+  ['No se pudo descargar el archivo. Comprueba la conexión y que el servidor permita la descarga desde Brio.',
+    'Couldn’t download the file. Check your connection and make sure the server allows downloads from Brio.'],
 
   // Pantalla encendida
   ['Este navegador no permite mantener la pantalla encendida.', 'This browser can’t keep the screen on.'],
@@ -51,6 +60,15 @@ const english = new Map([
 
 export function translateError(message: string, locale: 'es' | 'en'): string {
   if (locale === 'es') return message
+
+  const syntax = /^(Duración inválida|Clave desconocida|Clave duplicada|Directiva desconocida) «(.*)»\.$/.exec(message)
+  if (syntax) {
+    const labels = new Map([
+      ['Duración inválida', 'Invalid duration'], ['Clave desconocida', 'Unknown key'],
+      ['Clave duplicada', 'Duplicate key'], ['Directiva desconocida', 'Unknown directive'],
+    ])
+    return labels.get(syntax[1]) + ' “' + syntax[2] + '”.'
+  }
 
   const interval = /^Intervalo (\d+)\. (.+)$/.exec(message)
   const detail = interval?.[2] ?? message

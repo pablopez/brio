@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, Minus, Plus, X } from 'lucide-react'
-import { durationSeconds, workoutSchema, type StoredWorkout, type WorkoutPayload } from '@/entities/workout'
+import { durationSeconds, MAX_NAME_LENGTH, workoutSchema, type StoredWorkout, type WorkoutPayload } from '@/entities/workout'
 import { translateError, useI18n } from '@/shared/i18n'
 import { formatTime } from '@/shared/lib/format'
 import { exerciseName, IntervalRow, newInterval, type DraftInterval } from './IntervalRow'
@@ -26,6 +26,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
   const { locale, t } = useI18n()
   const [name, setName] = useState(workout?.name ?? '')
   const [author, setAuthor] = useState(workout?.author ?? '')
+  const [music, setMusic] = useState(workout?.musicUrl ?? '')
   const [tags, setTags] = useState(workout?.tags ?? [])
   const [tagInput, setTagInput] = useState('')
   const [rounds, setRounds] = useState(String(workout?.repeat ?? 4))
@@ -85,6 +86,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
     if (saving) return
     const result = workoutSchema.safeParse({
       name, author, tags: tagInput.trim() ? [...tags, tagInput] : tags, repeat, hiit,
+      ...(music.trim() && { musicUrl: music.trim() }),
     })
     if (!result.success) {
       const issue = result.error.issues[0]
@@ -127,8 +129,8 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
             <label className="we-name">
               <span className="we-label">
                 {t('Nombre', 'Name')}
-                <span className={name.trim().length > 20 ? 'we-invalid' : ''} aria-hidden="true">
-                  {name.trim().length}/20
+                <span className={name.trim().length > MAX_NAME_LENGTH ? 'we-invalid' : ''} aria-hidden="true">
+                  {name.trim().length}/{MAX_NAME_LENGTH}
                 </span>
               </span>
               <input
@@ -140,7 +142,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
             <label>
               <span className="we-label">{t('Autor', 'Author')}</span>
               <input
-                className="we-input" name="author" required placeholder={t('Tu nombre', 'Your name')}
+                className="we-input" name="author" placeholder={t('Anónimo', 'Anonymous')}
                 value={author} onChange={event => setAuthor(event.target.value)}
                 aria-invalid={error?.field === 'author'}
               />
@@ -191,13 +193,18 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
                 />
               </div>
             </div>
+            <label className="we-tags">
+              <span className="we-label">{t('Enlace de música', 'Music link')} <span>{t('Opcional', 'Optional')}</span></span>
+              <input className="we-input" type="url" name="musicUrl" autoCapitalize="none" placeholder="https://…"
+                value={music} onChange={event => setMusic(event.target.value)} aria-invalid={error?.field === 'musicUrl'} />
+            </label>
           </div>
 
           <div className="we-list-title">
             <h2 className="display">{t('Intervalos', 'Intervals')}</h2>
             <span>{validRound ? formatTime(roundDuration) : '--:--'} {t('por ronda', 'per round')}</span>
           </div>
-          <div className="we-timeline" aria-hidden="true">
+          <div className="we-timeline" aria-hidden="true" style={{ columnGap: `min(4px, ${15 / rows.length}%)` }}>
             {rows.map(row => (
               <span key={row.id} data-type={row.type} style={{ flexGrow: validRound ? Number(row.duration) : 1 }} />
             ))}

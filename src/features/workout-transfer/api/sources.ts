@@ -1,22 +1,35 @@
-import { MAX_WORKOUT_BYTES, parseWorkout, type WorkoutPayload } from '@/entities/workout'
+import { MAX_WORKOUT_BYTES, parseRoutine, type ParseError, type Routine } from '@/entities/workout'
 
 export interface WorkoutSource {
-  load(): Promise<WorkoutPayload>
+  load(): Promise<Routine>
 }
 
 function assertSize(bytes: number) {
-  if (bytes > MAX_WORKOUT_BYTES) throw new Error('El archivo JSON supera el límite de 1 MiB.')
+  if (bytes > MAX_WORKOUT_BYTES) throw new Error('El archivo supera el límite de 1 MiB.')
 }
 
-function decodeWorkout(bytes: Uint8Array): WorkoutPayload {
-  let value: unknown
-  try {
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-    value = JSON.parse(text)
-  } catch {
-    throw new Error('El archivo debe contener JSON válido en formato UTF-8.')
+export class ImportError extends Error {
+  readonly errors: ParseError[]
+  constructor(errors: ParseError[]) {
+    super(errors[0]?.message)
+    this.errors = errors
   }
-  return parseWorkout(value)
+}
+
+export function importText(text: string): Routine {
+  const result = parseRoutine(text)
+  if (!result.ok) throw new ImportError(result.errors)
+  return result.routine
+}
+
+function decodeWorkout(bytes: Uint8Array): Routine {
+  let text: string
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    throw new Error('El archivo debe usar codificación UTF-8.')
+  }
+  return importText(text)
 }
 
 async function fileBytes(file: File): Promise<ArrayBuffer> {
@@ -36,7 +49,7 @@ export class FileJsonSource implements WorkoutSource {
     this.file = file
   }
 
-  async load(): Promise<WorkoutPayload> {
+  async load(): Promise<Routine> {
     assertSize(this.file.size)
     const bytes = await fileBytes(this.file).catch(() => {
       throw new Error('No se pudo leer el archivo. Vuelve a seleccionarlo.')
@@ -50,7 +63,7 @@ function parseUrl(input: string): URL {
   try {
     url = new URL(input)
   } catch {
-    throw new Error('Indica la URL completa del archivo JSON.')
+    throw new Error('Indica la URL completa del archivo.')
   }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) {
     throw new Error('Usa un enlace HTTP o HTTPS sin usuario ni contraseña.')
@@ -89,7 +102,7 @@ export class UrlJsonSource implements WorkoutSource {
     this.signal = signal
   }
 
-  async load(): Promise<WorkoutPayload> {
+  async load(): Promise<Routine> {
     const url = parseUrl(this.input)
     let bytes: Uint8Array
     try {
@@ -103,7 +116,7 @@ export class UrlJsonSource implements WorkoutSource {
     } catch (error) {
       if (this.signal?.aborted) throw new DOMException('Descarga cancelada.', 'AbortError')
       if (error instanceof TypeError) {
-        throw new Error('No se pudo descargar el JSON. Comprueba la conexión y que el servidor permita la descarga desde Brio.')
+        throw new Error('No se pudo descargar el archivo. Comprueba la conexión y que el servidor permita la descarga desde Brio.')
       }
       throw error
     }
@@ -111,10 +124,10 @@ export class UrlJsonSource implements WorkoutSource {
   }
 }
 
-export function importFile(file: File): Promise<WorkoutPayload> {
+export function importFile(file: File): Promise<Routine> {
   return new FileJsonSource(file).load()
 }
 
-export function importUrl(url: string, signal?: AbortSignal): Promise<WorkoutPayload> {
+export function importUrl(url: string, signal?: AbortSignal): Promise<Routine> {
   return new UrlJsonSource(url, signal).load()
 }

@@ -31,6 +31,23 @@ function openEditor(existing?: StoredWorkout) {
 }
 
 describe('WorkoutEditor', () => {
+  it('valida ambos límites, la música HTTPS y el autor en blanco', async () => {
+    const { click, onSave } = openEditor()
+    const name = 'x'.repeat(40)
+    fireEvent.change(screen.getByLabelText(/^Nombre/), { target: { value: name } })
+    const exercise = screen.getByLabelText('Ejercicio del intervalo 1')
+    fireEvent.change(exercise, { target: { value: name + 'a' } })
+    await click('Guardar entrenamiento')
+    expect(screen.getByRole('alert')).toHaveTextContent('Intervalo 1. El ejercicio admite hasta 40 caracteres.')
+    fireEvent.change(exercise, { target: { value: name } })
+    const music = screen.getByLabelText(/^Enlace de música/)
+    fireEvent.change(music, { target: { value: 'http://example.org' } })
+    await click('Guardar entrenamiento')
+    expect(screen.getByRole('alert')).toHaveTextContent('HTTPS')
+    fireEvent.change(music, { target: { value: 'https://example.org/#a' } })
+    await click('Guardar entrenamiento')
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ name, author: 'Anónimo', musicUrl: 'https://example.org/#a' }))
+  })
   it('crea el ejemplo del RFC y normaliza las etiquetas, incluida la última sin coma', async () => {
     const { user, click, total, onSave } = openEditor()
     expect(total).toHaveTextContent('04:00')
@@ -85,12 +102,12 @@ describe('WorkoutEditor', () => {
     const { click, total, onSave } = openEditor(workout)
     const name = screen.getByLabelText(/^Nombre/)
     const seconds = screen.getByLabelText('Segundos del intervalo 2')
-    fireEvent.change(name, { target: { value: 'a'.repeat(21) } })
+    fireEvent.change(name, { target: { value: 'a'.repeat(41) } })
     fireEvent.change(seconds, { target: { value: 0 } })
     expect(total).toHaveTextContent('--:--')
     await click('Guardar cambios')
     expect(name).toHaveFocus()
-    expect(screen.getByRole('alert')).toHaveTextContent(/20 caracteres/)
+    expect(screen.getByRole('alert')).toHaveTextContent(/40 caracteres/)
     fireEvent.change(name, { target: { value: 'Tabata' } })
     await click('Guardar cambios')
     expect(seconds).toHaveFocus()

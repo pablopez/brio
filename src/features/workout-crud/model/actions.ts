@@ -1,7 +1,8 @@
 import {
   parseWorkout,
+  needsShorterNames,
   type StoredWorkout,
-  type WorkoutPayload,
+  type Routine,
   type WorkoutRepository,
 } from '@/entities/workout'
 
@@ -13,13 +14,20 @@ function newId(): string {
 
 export async function saveWorkout(
   repository: WorkoutRepository,
-  payload: WorkoutPayload,
+  payload: Routine,
   existing?: StoredWorkout,
   source: StoredWorkout['source'] = 'local',
 ): Promise<StoredWorkout> {
   const now = new Date().toISOString()
+  const clean = parseWorkout(payload)
+  const unchanged = existing && !needsShorterNames(existing) &&
+    JSON.stringify(clean) === JSON.stringify(parseWorkout(existing))
+  const original = existing ?? payload
+  const sourceFormat = original.sourceFormat ?? (source !== 'local' ? 'json' : undefined)
   const workout: StoredWorkout = {
-    ...parseWorkout(payload),
+    ...clean,
+    ...(sourceFormat && { sourceFormat }),
+    ...(sourceFormat === 'brio' && original.rawSource && (!existing || unchanged) && { rawSource: original.rawSource }),
     id: existing?.id ?? newId(),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,

@@ -114,10 +114,10 @@ async function checkMobile(browser, url, viewport) {
       ],
     })
     await remove('Saltos 2s')
-    await tap('Importar JSON')
+    await tap('Importar')
     const [chooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      tap('Elegir archivo JSON'),
+      tap('Elegir archivo'),
     ])
     await chooser.setFiles({ name: download.suggestedFilename(), mimeType: 'application/json', buffer })
     await page.getByText('00:02', { exact: true }).waitFor()

@@ -1,6 +1,6 @@
 import { localStore } from '@/shared/lib/storage'
 import type { WorkoutRepository } from '../model/repository'
-import { storedWorkoutSchema, type StoredWorkout } from '../model/schema'
+import { previousStoredSchema, storedWorkoutSchema, type StoredWorkout } from '../model/schema'
 
 // Una clave por rutina evita sobrescribir otras rutinas modificadas en otra pestaña.
 const prefix = 'brio:workout:'
@@ -15,7 +15,7 @@ function readWorkout(key: string): StoredWorkout | undefined {
   } catch {
     throw new Error('Un entrenamiento guardado contiene JSON dañado. Se ha conservado el original.')
   }
-  const result = storedWorkoutSchema.safeParse(value)
+  const result = previousStoredSchema.safeParse(value)
   if (!result.success || prefix + result.data.id !== key) {
     throw new Error('No se reconoce el formato de un entrenamiento guardado. Se ha conservado el original.')
   }

@@ -21,6 +21,12 @@ afterEach(() => {
 })
 
 describe('Intercambio de entrenamientos', () => {
+  it.each(['brio', 'txt'])('lee texto UTF-8 desde .%s y mantiene el contenido original', async ext => {
+    const raw = '# nota\r\nname: Día\r\n40s/20s Saltos'
+    const file = new File([raw], 'rutina.' + ext)
+    expect(await importFile(file)).toMatchObject({ rawSource: raw, author: 'Anónimo', sourceFormat: 'brio' })
+  })
+
   it('solo descarga el contrato público y vuelve a importarlo sin pérdidas', async () => {
     const stored = {
       ...workout, id: 'privado', schemaVersion: 1, source: 'local',

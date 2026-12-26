@@ -1,6 +1,6 @@
 # Brio
 
-Temporizador HIIT para móvil. Permite crear, editar y guardar rutinas en el navegador, entrenar sin conexión e intercambiar archivos JSON. La interfaz se inicia en español. En **Ajustes → Idioma** puedes elegir inglés.
+Temporizador HIIT para móvil. Permite crear, editar y guardar rutinas en el navegador, entrenar sin conexión e intercambiar archivos JSON, `.brio` y `.txt`. La interfaz se inicia en español. En **Ajustes → Idioma** puedes elegir inglés.
 
 ## Probar la aplicación
 
@@ -14,6 +14,10 @@ npm run dev
 Abre la dirección que muestra Vite. Crea un entrenamiento o importa [Tabata Core 4m](docs/tabata-core-4m.json). El corredor indica trabajo y el personaje dormido indica descanso. La cortina verde y los avisos se reinician en cada intervalo. Toca la pantalla para pausar y abre el menú para editar, exportar o salir.
 
 Los entrenamientos y las preferencias se guardan por navegador y origen. Exporta una copia antes de borrar los datos del sitio o cambiar de dispositivo. El JSON contiene exclusivamente la rutina. La descarga por URL necesita conexión y un servidor que permita la lectura desde el navegador.
+
+## Importar y compartir
+
+En **Importar** puedes abrir un archivo, pegar una rutina o descargarla desde una URL. Prueba el [ejemplo de 45 minutos](docs/hiit-45.brio) y consulta la [guía del formato .brio](docs/BRIO_FORMAT.md). Desde cada tarjeta puedes compartir por WhatsApp o email, copiar el texto y descargar archivos. Tanto el nombre de la rutina como el de cada intervalo admiten hasta 40 caracteres. Si omites el autor, Brio usa «Anónimo».
 
 ## PWA y pruebas
 

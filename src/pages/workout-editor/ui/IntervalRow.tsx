@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
-import type { Interval } from '@/entities/workout'
+import { MAX_NAME_LENGTH, type Interval } from '@/entities/workout'
 import { useI18n } from '@/shared/i18n'
 import { PhaseIcon } from '@/shared/ui'
 
@@ -36,6 +36,7 @@ export function IntervalRow({
   const position = index + 1
   const path = `hiit.${index}`
   const labels = { work: t('Trabajo', 'Work'), rest: t('Descanso', 'Rest') }
+  const length = exerciseName(interval, labels.rest).trim().length
 
   return (
     <li className="we-interval" data-type={interval.type}>
@@ -59,16 +60,21 @@ export function IntervalRow({
           </button>
         ))}
       </div>
-      <input
-        className="we-input we-exercise"
-        name={`${path}.exercise`}
-        aria-label={t(`Ejercicio del intervalo ${position}`, `Exercise for interval ${position}`)}
-        aria-invalid={invalidField === `${path}.exercise`}
-        value={exerciseName(interval, labels.rest)}
-        onChange={event => onChange({ ...interval, exercise: event.target.value })}
-        placeholder={interval.type === 'work' ? t('Ej. Sentadillas', 'e.g. Squats') : t('Ej. Caminar', 'e.g. Walking')}
-        required
-      />
+      <div className="we-exercise min-w-0">
+        <input
+          className="we-input"
+          name={`${path}.exercise`}
+          aria-label={t(`Ejercicio del intervalo ${position}`, `Exercise for interval ${position}`)}
+          aria-invalid={invalidField === `${path}.exercise` || length > MAX_NAME_LENGTH}
+          value={exerciseName(interval, labels.rest)}
+          onChange={event => onChange({ ...interval, exercise: event.target.value })}
+          placeholder={interval.type === 'work' ? t('Ej. Sentadillas', 'e.g. Squats') : t('Ej. Caminar', 'e.g. Walking')}
+          required
+        />
+        {length >= MAX_NAME_LENGTH - 5 && <span className={'text-xs tabular-nums ' + (length > MAX_NAME_LENGTH ? 'text-error' : 'text-muted')}>
+          {length}/{MAX_NAME_LENGTH}
+        </span>}
+      </div>
       <div className="we-seconds">
         <input
           className="we-input"
