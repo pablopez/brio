@@ -98,7 +98,9 @@ Los tiempos de la tabla son absolutos desde el comienzo de la sesión. Al llegar
 
 ### 3.1. Inicio · Biblioteca
 
-La cabecera muestra la marca de Brio y un menú de tres líneas. Sus primeras opciones son **Nuevo entrenamiento** e **Importar**. Esta última permite seleccionar un archivo, pegar texto o introducir una URL. Con la biblioteca vacía, la portada muestra el corredor animado de Brio y una indicación para abrir el menú.
+La cabecera muestra la marca de Brio y un menú de tres líneas. Sus primeras opciones son **Nuevo entrenamiento** e **Importar**. Esta última permite seleccionar un archivo, pegar texto o introducir una URL. Con la biblioteca vacía, la portada muestra el corredor animado y un único botón **¡VAMOS!** en español o **GO!** en inglés.
+
+Al pulsar el botón, Brio lee `/workouts/defaults.json` del mismo dominio, selecciona la lista del idioma activo y valida todas las rutinas antes de guardarlas. El archivo se mantiene en `public/workouts/defaults.json` y se incluye en la caché de la PWA. La carga solo se realiza si la biblioteca sigue vacía. Si falla el guardado, se retiran las rutinas de esa carga y se permite reintentar. Las copias guardadas se pueden editar y no se reemplazan al cambiar de idioma o actualizar la aplicación.
 
 **Compartir archivo** usa Web Share con título y un adjunto de tipo `text/plain`. Si el dispositivo rechaza `.brio`, se prueba `.brio.txt`. Si no puede compartir, se descarga el archivo. Cancelar el menú no inicia ninguna otra operación. Email conserva el resumen comentado y el bloque de texto.
 
@@ -137,7 +139,7 @@ Durante el entrenamiento, el icono de menú aparece en pausa. Mientras el menú 
 
 #### Editor compartido
 
-**Crear** y **Editar** utilizan el mismo formulario. El usuario introduce el nombre, el autor, las etiquetas y las rondas, y configura la secuencia de intervalos con ejercicio, duración en segundos y tipo. El formulario calcula la duración total a partir de los valores válidos y aplica las reglas de la [sección 2.2](#22-validación-y-normalización) antes de guardar.
+**Crear** y **Editar** utilizan el mismo formulario. El usuario introduce el nombre, el autor y las rondas, y configura la secuencia de intervalos con ejercicio, duración en segundos y tipo. Las etiquetas se eligen con los nueve botones de icono. Las etiquetas personalizadas anteriores o importadas se conservan y se pueden quitar individualmente. El formulario calcula la duración total a partir de los valores válidos y aplica las reglas de la [sección 2.2](#22-validación-y-normalización) antes de guardar.
 
 Al crear se añade una rutina y al editar se actualiza la existente. Si se cancela una edición iniciada desde el reproductor, se recupera la sesión pausada sin cambios. Al reiniciar tras guardar, el motor reconstruye la línea temporal, pone el reloj a cero y limpia los hitos ya emitidos.
 

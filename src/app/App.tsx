@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import type { StoredWorkout, Routine, WorkoutRepository } from '@/entities/workout'
-import { deleteWorkout, saveWorkout } from '@/features/workout-crud'
+import { deleteWorkout, saveDefaultWorkouts, saveWorkout } from '@/features/workout-crud'
+import { loadDefaultWorkouts } from '@/features/workout-transfer'
 import { useScreenPreference } from '@/features/always-on-display'
 import { Home } from '@/pages/home'
 import { WorkoutEditor } from '@/pages/workout-editor'
@@ -69,6 +70,10 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
 
   if (view.page === 'home') return (
     <Home workouts={workouts ?? []} preferences={preferences} onStart={start} importCode={view.importCode}
+      onLoadDefaults={async () => {
+        const routines = await loadDefaultWorkouts(locale)
+        setWorkouts(await saveDefaultWorkouts(repository, routines))
+      }}
       onEdit={workout => setView({ page: 'editor', workout })}
       onDelete={async workout => {
         await deleteWorkout(repository, workout.id)

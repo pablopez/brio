@@ -33,7 +33,7 @@ async function checkMobile(browser, url, viewport) {
     async function remove(name) {
       await tap('Eliminar ' + name)
       await tap('Eliminar')
-      await heading('¿Listo para entrenar?')
+      await button('¡VAMOS!').waitFor()
     }
 
     await page.goto(url)
@@ -47,7 +47,7 @@ async function checkMobile(browser, url, viewport) {
     await fill('Nombre', 'Rutina inicial')
     await fill('Autor', 'Pablo')
     await fill('Rondas', '1')
-    await fill('Etiquetas', 'casa, salto, casa')
+    await tap('Cardio')
     await tap('Sin material')
     await fill('Enlace de música', 'https://example.org/lista')
     await fill('Ejercicio del intervalo 1', 'Salto')
@@ -124,7 +124,7 @@ async function checkMobile(browser, url, viewport) {
     assert.equal(download.suggestedFilename(), 'saltos-2s.json')
     const buffer = await readFile(await download.path())
     assert.deepEqual(JSON.parse(buffer.toString('utf8')), {
-      name: 'Saltos 2s', author: 'Pablo', tags: ['casa', 'salto', 'no-equipment'], repeat: 1,
+      name: 'Saltos 2s', author: 'Pablo', tags: ['cardio', 'no-equipment'], repeat: 1,
       musicUrl: 'https://example.org/lista',
       hiit: [
         { exercise: 'Salto', duration: 1, type: 'work' },
@@ -152,7 +152,15 @@ async function checkMobile(browser, url, viewport) {
     await tap('Volver a Inicio')
     await remove('Saltos 2s')
     await page.reload()
-    await heading('¿Listo para entrenar?')
+    await tap('¡VAMOS!')
+    await button('Cardio sin saltos').waitFor()
+    await button('Fuerza con mancuernas').waitFor()
+    await button('Caminata por intervalos').waitFor()
+    const titles = await page.getByRole('heading').allTextContents()
+    await page.reload()
+    await button('Cardio sin saltos').waitFor()
+    assert.deepEqual(await page.getByRole('heading').allTextContents(), titles)
+    assert.equal(await page.getByRole('listitem').count(), 3)
     assert.deepEqual(errors, [], 'Excepciones sin gestionar en el navegador')
     console.log(`✓ ${viewport.width} × ${viewport.height} · Biblioteca, recarga sin red, sesión e intercambio JSON`)
   } finally {

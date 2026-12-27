@@ -48,15 +48,15 @@ describe('WorkoutEditor', () => {
     await click('Guardar entrenamiento')
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ name, author: 'Anónimo', musicUrl: 'https://example.org/#a' }))
   })
-  it('crea el ejemplo del RFC y normaliza las etiquetas, incluida la última sin coma', async () => {
-    const { user, click, total, onSave } = openEditor()
+  it('selecciona etiquetas por icono sin campo de texto ni avisos de opcional', async () => {
+    const { click, total, onSave } = openEditor()
     expect(total).toHaveTextContent('04:00')
     fireEvent.change(screen.getByLabelText(/^Nombre/), { target: { value: 'Tabata Core 4m' } })
     fireEvent.change(screen.getByLabelText('Autor'), { target: { value: ' Pablo ' } })
-    await user.click(screen.getByLabelText(/^Etiquetas/))
-    await user.paste('hiit, core')
-    await user.keyboard('{Enter}')
-    await user.paste('hiit, sin-material')
+    expect(screen.queryByRole('textbox', { name: /Etiquetas/ })).toBeNull()
+    expect(screen.queryByText('Opcional')).toBeNull()
+    await click('Cardio')
+    await click('Sin material')
     expect(onSave).not.toHaveBeenCalled()
     fireEvent.change(screen.getByLabelText('Ejercicio del intervalo 1'), { target: { value: 'Plancha frontal' } })
     await click('Guardar entrenamiento')
@@ -64,7 +64,7 @@ describe('WorkoutEditor', () => {
       name: 'Tabata Core 4m',
       author: 'Pablo',
       repeat: 4,
-      tags: ['hiit', 'core', 'no-equipment'],
+      tags: ['cardio', 'no-equipment'],
       hiit: [
         { type: 'work', exercise: 'Plancha frontal', duration: 40 },
         { type: 'rest', exercise: 'Descanso', duration: 20 },

@@ -1,1 +1,1 @@
-export { deleteWorkout, saveWorkout } from './model/actions'
+export { deleteWorkout, saveWorkout, saveDefaultWorkouts } from './model/actions'

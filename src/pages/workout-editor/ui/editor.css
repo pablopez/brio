@@ -44,7 +44,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.we-input, .we-stepper, .we-tag-field {
+.we-input, .we-stepper {
   border: 1px solid var(--color-line);
   border-radius: 12px;
   min-height: 48px;
@@ -54,7 +54,7 @@
 
 .we-input { padding: 0 14px; }
 .workout-editor input:focus { outline: none; }
-.we-input:focus, .we-stepper:focus-within, .we-tag-field:focus-within { border-color: var(--color-accent); }
+.we-input:focus, .we-stepper:focus-within { border-color: var(--color-accent); }
 .we-input[aria-invalid="true"], .we-stepper:has([aria-invalid="true"]) { border-color: var(--color-error); }
 .we-invalid, .we-label .we-invalid { color: var(--color-error); }
 
@@ -71,13 +71,11 @@
 }
 
 .we-tags { grid-column: 1 / -1; }
-.we-tags .we-label { justify-content: start; gap: 8px; }
-.we-presets { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-bottom: 10px; }
+.we-presets { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
 @media (max-width: 555px) {
   .we-presets { grid-template-columns: repeat(5, 1fr); }
 }
-.we-tag-field { padding: 6px 12px; flex-wrap: wrap; gap: 6px; }
-.we-tag-field input { flex: 1 1 145px; line-height: 34px; }
+.we-tag-field { margin-top: 10px; flex-wrap: wrap; gap: 6px; }
 .we-tag-field button {
   max-width: 100%;
   display: inline-flex;

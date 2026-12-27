@@ -1,4 +1,5 @@
-import { MAX_WORKOUT_BYTES, parseRoutine, type ParseError, type Routine } from '@/entities/workout'
+import { MAX_WORKOUT_BYTES, parseRoutine, parseWorkout, type ParseError, type Routine } from '@/entities/workout'
+import type { Locale } from '@/shared/i18n'
 
 export interface WorkoutSource {
   load(): Promise<Routine>
@@ -130,4 +131,22 @@ export function importFile(file: File): Promise<Routine> {
 
 export function importUrl(url: string, signal?: AbortSignal): Promise<Routine> {
   return new UrlJsonSource(url, signal).load()
+}
+
+export async function loadDefaultWorkouts(locale: Locale): Promise<Routine[]> {
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 12000)
+  try {
+    const response = await fetch('/workouts/defaults.json', { signal: controller.signal })
+    if (!response.ok) throw new Error()
+    const bytes = await downloadBytes(response)
+    const catalog = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+    const routines: unknown = catalog?.[locale]
+    if (!Array.isArray(routines) || !routines.length) throw new Error()
+    return routines.map(parseWorkout)
+  } catch {
+    throw new Error('No se pudieron cargar los entrenamientos. Vuelve a intentarlo.')
+  } finally {
+    clearTimeout(timeout)
+  }
 }

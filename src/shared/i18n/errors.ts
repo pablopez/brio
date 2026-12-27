@@ -39,6 +39,7 @@ const english = new Map([
   ['El tipo debe ser «work» o «rest».', 'The type must be “work” or “rest”.'],
 
   // Archivos y descargas
+  ['No se pudieron cargar los entrenamientos. Vuelve a intentarlo.', 'Couldn’t load the workouts. Please try again.'],
   ['El enlace de entrenamiento no es válido o está incompleto.', 'The workout link is invalid or incomplete.'],
   ['El JSON debe contener un entrenamiento.', 'The JSON must contain a workout.'],
   ['El JSON del entrenamiento supera el límite de 1 MiB.', 'The workout JSON exceeds the 1 MiB limit.'],

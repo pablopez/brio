@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { StrictMode } from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { encodeImportText, LocalWorkoutRepository } from '@/entities/workout'
+import { durationSeconds, encodeImportText, LocalWorkoutRepository } from '@/entities/workout'
 import { App } from './App'
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
@@ -14,7 +15,48 @@ beforeEach(() => {
   localStorage.clear()
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
-afterEach(() => { localStorage.clear(); history.replaceState(null, '', '/') })
+afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); history.replaceState(null, '', '/') })
+
+const catalog = readFileSync('public/workouts/defaults.json', 'utf8')
+
+it.each([
+  ['es', '¡VAMOS!', 'Cardio sin saltos', 'Marcha en el sitio'],
+  ['en', 'GO!', 'Low-impact cardio', 'March in place'],
+])('carga las rutinas públicas en %s solo al pulsar el botón', async (locale, label, name, exercise) => {
+  localStorage.setItem('brio:locale', locale)
+  const fetch = vi.fn().mockResolvedValue(new Response(catalog))
+  vi.stubGlobal('fetch', fetch)
+  const view = mount()
+  const button = await screen.findByRole('button', { name: label })
+  expect(screen.getByRole('main').textContent).toBe(label)
+  expect(fetch).not.toHaveBeenCalled()
+  fireEvent.click(button)
+  fireEvent.click(button)
+  expect(await screen.findByText(name)).toBeVisible()
+  expect(fetch).toHaveBeenCalledExactlyOnceWith('/workouts/defaults.json', expect.anything())
+  const saved = await repo.list()
+  expect(saved.map(durationSeconds).sort((a, b) => a - b)).toEqual([900, 1800, 2700])
+  expect(saved.find(item => item.name === name)?.hiit[0].exercise).toBe(exercise)
+  view.unmount()
+  mount()
+  expect(await screen.findByText(name)).toBeVisible()
+  expect(screen.queryByRole('button', { name: label })).toBeNull()
+  expect(fetch).toHaveBeenCalledOnce()
+})
+
+it('permite reintentar sin guardar un catálogo incompleto', async () => {
+  const fetch = vi.fn()
+    .mockResolvedValueOnce(Response.json({ es: [JSON.parse(catalog).es[0], {}] }))
+    .mockResolvedValueOnce(new Response(catalog))
+  vi.stubGlobal('fetch', fetch)
+  mount()
+  fireEvent.click(await screen.findByRole('button', { name: '¡VAMOS!' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Vuelve a intentarlo')
+  expect(await repo.list()).toEqual([])
+  click('¡VAMOS!')
+  await screen.findByText('Cardio sin saltos')
+  expect(await repo.list()).toHaveLength(3)
+})
 
 it('limpia #import al arrancar y espera confirmación antes de guardar', async () => {
   const raw = 'name: Mañana\n# Día 1\n30s Flexión'
@@ -162,7 +204,7 @@ it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del us
 
 it('crea y conserva una sesión, permite cancelar la edición en pausa y reinicia al guardar', async () => {
   const view = mount()
-  await screen.findByText('¿Listo para entrenar?')
+  await screen.findByText('¡VAMOS!')
   expect(screen.queryByRole('button', { name: 'Nuevo entrenamiento' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Importar' })).toBeNull()
   await openMenu()
@@ -203,7 +245,7 @@ it('crea y conserva una sesión, permite cancelar la edición en pausa y reinici
   expect(await repo.list()).toHaveLength(1)
   click('Eliminar Plancha')
   click('Eliminar')
-  await screen.findByText('¿Listo para entrenar?')
+  await screen.findByText('¡VAMOS!')
   expect(await repo.list()).toEqual([])
 })
 

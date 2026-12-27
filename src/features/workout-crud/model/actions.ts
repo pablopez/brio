@@ -41,3 +41,21 @@ export async function saveWorkout(
 export function deleteWorkout(repository: WorkoutRepository, id: string): Promise<void> {
   return repository.remove(id)
 }
+
+export async function saveDefaultWorkouts(repository: WorkoutRepository, routines: Routine[]) {
+  const existing = await repository.list()
+  if (existing.length) return existing
+
+  const saved: StoredWorkout[] = []
+  try {
+    // La biblioteca presenta primero las últimas rutinas guardadas.
+    for (const routine of [...routines].reverse()) {
+      saved.push(await saveWorkout(repository, routine, undefined, 'remote'))
+    }
+    return await repository.list()
+  } catch (reason) {
+    // Si se agota el espacio, dejar la biblioteca vacía para poder reintentar.
+    await Promise.all(saved.map(item => repository.remove(item.id)))
+    throw reason
+  }
+}

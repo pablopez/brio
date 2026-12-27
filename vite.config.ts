@@ -17,7 +17,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       workbox: {
         // The plugin adds manifest icons, the manifest and includeAssets separately.
-        globPatterns: ['**/*.{html,js,css,woff,woff2}', 'brio.svg'],
+        globPatterns: ['**/*.{html,js,css,woff,woff2}', 'brio.svg', 'workouts/defaults.json'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         clientsClaim: true,

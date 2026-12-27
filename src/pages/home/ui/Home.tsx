@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Menu, Plus, Upload } from 'lucide-react'
+import { LoaderCircle, Menu, Plus, Upload } from 'lucide-react'
 import type { StoredWorkout, Routine } from '@/entities/workout'
 import { WorkoutList } from '@/widgets/workout-list'
 import { SessionMenu } from '@/widgets/session-menu-overlay'
 import type { Preferences } from '@/shared/config'
-import { useI18n } from '@/shared/i18n'
+import { translateError, useI18n } from '@/shared/i18n'
 import { Brand } from '@/shared/ui'
 import { ImportDialog } from './ImportDialog'
 import './home.css'
@@ -15,21 +15,38 @@ interface HomeProps {
   preferences: Preferences
   onStart: (workout: StoredWorkout) => void
   onEdit: (workout?: StoredWorkout) => void
+  onLoadDefaults: () => Promise<void>
   onDelete: (workout: StoredWorkout) => Promise<void>
   onImport: (workout: Routine, source: 'remote' | 'imported') => Promise<void>
 }
 
-export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImport, importCode }: HomeProps) {
-  const { t } = useI18n()
+export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImport, onLoadDefaults, importCode }: HomeProps) {
+  const { t, locale } = useI18n()
+  const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [dialog, setDialog] = useState<'menu' | 'import' | 'link' | null>(importCode === undefined ? null : 'link')
   const close = () => setDialog(null)
   const empty = workouts.length === 0
+
+  async function getStarted() {
+    if (loading) return
+    setLoading(true)
+    setLoadError('')
+    try {
+      await onLoadDefaults()
+    } catch (reason) {
+      setLoadError(reason instanceof Error ? reason.message : 'No se pudieron cargar los entrenamientos. Vuelve a intentarlo.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="home">
       <header className="home-top">
         <Brand />
         <button className="icon-btn relative border border-line bg-card" aria-label={t('Menú', 'Menu')}
-          aria-haspopup="dialog" aria-expanded={dialog === 'menu'} onClick={() => setDialog('menu')}>
+          aria-haspopup="dialog" aria-expanded={dialog === 'menu'} disabled={loading} onClick={() => setDialog('menu')}>
           <Menu size={24} aria-hidden="true" />
           {preferences.update && <span className="absolute top-0 right-0 size-2.5 rounded-full bg-accent" />}
         </button>
@@ -40,11 +57,11 @@ export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImpor
             <source media="(prefers-reduced-motion: reduce)" srcSet="/favicon.svg" />
             <img src="/brio.svg" width="400" height="256" alt="" fetchPriority="high" />
           </picture>
-          <h1 className="display">{t('¿Listo para entrenar?', 'Ready to train?')}</h1>
-          <p>{t(
-            'Abre el menú para crear o importar tu primer entrenamiento.',
-            'Open the menu to create or import your first workout.',
-          )}</p>
+          <button type="button" className="display welcome-start" onClick={getStarted} disabled={loading} aria-busy={loading}>
+            {loading && <LoaderCircle className="animate-spin" size={26} aria-hidden="true" />}
+            {t('¡VAMOS!', 'GO!')}
+          </button>
+          {loadError && <p className="notice mt-4 max-w-xs" role="alert">{translateError(loadError, locale)}</p>}
         </main>
       ) : (
         <main className="library">

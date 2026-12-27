@@ -15,6 +15,12 @@ Abre la dirección que muestra Vite. Crea un entrenamiento o importa [Tabata Cor
 
 Los entrenamientos y las preferencias se guardan por navegador y origen. Exporta una copia antes de borrar los datos del sitio o cambiar de dispositivo. El JSON contiene exclusivamente la rutina. La descarga por URL necesita conexión y un servidor que permita la lectura desde el navegador.
 
+## Primer entrenamiento
+
+Con la biblioteca vacía, pulsa **¡VAMOS!** o **GO!** para guardar tres entrenamientos en el idioma elegido. Incluyen cardio sin saltos de 15 minutos, fuerza con mancuernas de 30 minutos y una caminata por intervalos de 45 minutos. Puedes editarlos o eliminarlos como cualquier otra rutina.
+
+El [catálogo de entrenamientos](public/workouts/defaults.json) se publica en `/workouts/defaults.json` en el mismo dominio que Brio. Contiene una lista de entrenamientos por idioma (`es` y `en`). La PWA lo guarda en caché para usarlo sin conexión.
+
 ## Importar y compartir
 
 Abre el menú de tres líneas para elegir **Nuevo entrenamiento** o **Importar**. Puedes abrir un archivo, pegar una rutina o descargarla desde una URL. Prueba el [ejemplo de 45 minutos](docs/hiit-45.brio) y consulta la [guía del formato .brio](docs/BRIO_FORMAT.md). Desde cada tarjeta puedes compartir por WhatsApp o email, copiar el texto y descargar archivos. Si la rutina tiene música, pulsa la nota junto a las etiquetas para abrir la lista. Tanto el nombre de la rutina como el de cada intervalo admiten hasta 40 caracteres. Si omites el autor, Brio usa «Anónimo».

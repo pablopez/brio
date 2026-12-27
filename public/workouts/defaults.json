@@ -1,0 +1,108 @@
+{
+  "es": [
+    {
+      "name": "Cardio sin saltos",
+      "author": "Brío",
+      "tags": ["cardio", "no-equipment", "15min", "indoor"],
+      "repeat": 3,
+      "hiit": [
+        { "exercise": "Marcha en el sitio", "duration": 40, "type": "work" },
+        { "exercise": "Descanso", "duration": 20, "type": "rest" },
+        { "exercise": "Pasos laterales con brazos", "duration": 40, "type": "work" },
+        { "exercise": "Descanso", "duration": 20, "type": "rest" },
+        { "exercise": "Rodillas alternas al pecho", "duration": 40, "type": "work" },
+        { "exercise": "Descanso", "duration": 20, "type": "rest" },
+        { "exercise": "Boxeo al aire", "duration": 40, "type": "work" },
+        { "exercise": "Descanso", "duration": 20, "type": "rest" },
+        { "exercise": "Talones al glúteo sin salto", "duration": 40, "type": "work" },
+        { "exercise": "Descanso", "duration": 20, "type": "rest" }
+      ]
+    },
+    {
+      "name": "Fuerza con mancuernas",
+      "author": "Brío",
+      "tags": ["strength", "equipment", "30min", "indoor"],
+      "repeat": 5,
+      "hiit": [
+        { "exercise": "Sentadilla con mancuerna al pecho", "duration": 35, "type": "work" },
+        { "exercise": "Descanso", "duration": 25, "type": "rest" },
+        { "exercise": "Remo con mancuernas", "duration": 35, "type": "work" },
+        { "exercise": "Descanso", "duration": 25, "type": "rest" },
+        { "exercise": "Peso muerto rumano", "duration": 35, "type": "work" },
+        { "exercise": "Descanso", "duration": 25, "type": "rest" },
+        { "exercise": "Press de hombros", "duration": 35, "type": "work" },
+        { "exercise": "Descanso", "duration": 25, "type": "rest" },
+        { "exercise": "Elevaciones de talones", "duration": 35, "type": "work" },
+        { "exercise": "Descanso", "duration": 25, "type": "rest" },
+        { "exercise": "Curl de bíceps", "duration": 35, "type": "work" },
+        { "exercise": "Descanso", "duration": 25, "type": "rest" }
+      ]
+    },
+    {
+      "name": "Caminata por intervalos",
+      "author": "Brío",
+      "tags": ["cardio", "no-equipment", "45min", "outdoor"],
+      "repeat": 5,
+      "hiit": [
+        { "exercise": "Camina a ritmo cómodo", "duration": 120, "type": "work" },
+        { "exercise": "Camina a paso rápido", "duration": 180, "type": "work" },
+        { "exercise": "Recupera a paso suave", "duration": 60, "type": "rest" },
+        { "exercise": "Acelera el paso", "duration": 120, "type": "work" },
+        { "exercise": "Camina despacio y respira", "duration": 60, "type": "rest" }
+      ]
+    }
+  ],
+  "en": [
+    {
+      "name": "Low-impact cardio",
+      "author": "Brío",
+      "tags": ["cardio", "no-equipment", "15min", "indoor"],
+      "repeat": 3,
+      "hiit": [
+        { "exercise": "March in place", "duration": 40, "type": "work" },
+        { "exercise": "Rest", "duration": 20, "type": "rest" },
+        { "exercise": "Side steps with arm raises", "duration": 40, "type": "work" },
+        { "exercise": "Rest", "duration": 20, "type": "rest" },
+        { "exercise": "Alternating knee lifts", "duration": 40, "type": "work" },
+        { "exercise": "Rest", "duration": 20, "type": "rest" },
+        { "exercise": "Shadow boxing", "duration": 40, "type": "work" },
+        { "exercise": "Rest", "duration": 20, "type": "rest" },
+        { "exercise": "Standing hamstring curls", "duration": 40, "type": "work" },
+        { "exercise": "Rest", "duration": 20, "type": "rest" }
+      ]
+    },
+    {
+      "name": "Dumbbell strength",
+      "author": "Brío",
+      "tags": ["strength", "equipment", "30min", "indoor"],
+      "repeat": 5,
+      "hiit": [
+        { "exercise": "Goblet squat", "duration": 35, "type": "work" },
+        { "exercise": "Rest", "duration": 25, "type": "rest" },
+        { "exercise": "Bent-over dumbbell row", "duration": 35, "type": "work" },
+        { "exercise": "Rest", "duration": 25, "type": "rest" },
+        { "exercise": "Romanian deadlift", "duration": 35, "type": "work" },
+        { "exercise": "Rest", "duration": 25, "type": "rest" },
+        { "exercise": "Shoulder press", "duration": 35, "type": "work" },
+        { "exercise": "Rest", "duration": 25, "type": "rest" },
+        { "exercise": "Standing calf raises", "duration": 35, "type": "work" },
+        { "exercise": "Rest", "duration": 25, "type": "rest" },
+        { "exercise": "Biceps curl", "duration": 35, "type": "work" },
+        { "exercise": "Rest", "duration": 25, "type": "rest" }
+      ]
+    },
+    {
+      "name": "Interval walk",
+      "author": "Brío",
+      "tags": ["cardio", "no-equipment", "45min", "outdoor"],
+      "repeat": 5,
+      "hiit": [
+        { "exercise": "Walk at an easy pace", "duration": 120, "type": "work" },
+        { "exercise": "Brisk walk", "duration": 180, "type": "work" },
+        { "exercise": "Walk slowly to recover", "duration": 60, "type": "rest" },
+        { "exercise": "Pick up the pace", "duration": 120, "type": "work" },
+        { "exercise": "Slow down and breathe", "duration": 60, "type": "rest" }
+      ]
+    }
+  ]
+}

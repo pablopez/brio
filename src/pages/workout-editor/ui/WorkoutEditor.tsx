@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, Minus, Plus, X } from 'lucide-react'
 import {
-  durationSeconds, isPresetTag, MAX_NAME_LENGTH, normalizeTag, normalizeTags, presetTags, TagIcon, workoutSchema,
+  durationSeconds, isPresetTag, MAX_NAME_LENGTH, normalizeTag, presetTags, TagIcon, workoutSchema,
   type StoredWorkout, type WorkoutPayload,
 } from '@/entities/workout'
 import { tagLabels, translateError, useI18n } from '@/shared/i18n'
@@ -31,7 +31,6 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
   const [author, setAuthor] = useState(workout?.author ?? '')
   const [music, setMusic] = useState(workout?.musicUrl ?? '')
   const [tags, setTags] = useState(workout?.tags ?? [])
-  const [tagInput, setTagInput] = useState('')
   const [rounds, setRounds] = useState(String(workout?.repeat ?? 4))
   const [rows, setRows] = useState(() => initialIntervals(workout))
   const nextId = useRef(rows.length)
@@ -54,16 +53,6 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
 
   const selectedTags = new Set(tags.map(normalizeTag))
   const customTags = [...selectedTags].filter(tag => !isPresetTag(tag))
-
-  function addTags(values: string[]) {
-    return [...tags, ...normalizeTags(values).filter(tag => !selectedTags.has(tag))]
-  }
-
-  function updateTags(input: string) {
-    const values = input.split(',')
-    setTagInput(values.pop() ?? '')
-    if (values.length) setTags(addTags(values))
-  }
 
   function changeRounds(delta: number) {
     setRounds(String(Math.max(1, Math.floor(repeat) + delta)))
@@ -93,7 +82,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
     event.preventDefault()
     if (saving) return
     const result = workoutSchema.safeParse({
-      name, author, tags: addTags([tagInput]), repeat, hiit,
+      name, author, tags, repeat, hiit,
       ...(music.trim() && { musicUrl: music.trim() }),
     })
     if (!result.success) {
@@ -173,10 +162,8 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
               </div>
             </div>
             <div className="we-tags">
-              <label htmlFor="we-tags" className="we-label">
-                {t('Etiquetas', 'Tags')} <span>{t('Opcional', 'Optional')}</span>
-              </label>
-              <div className="we-presets" role="group" aria-label={t('Categorías', 'Categories')}>
+              <span id="we-tags" className="we-label">{t('Etiquetas', 'Tags')}</span>
+              <div className="we-presets" role="group" aria-labelledby="we-tags">
                 {presetTags.map(tag => (
                   <button type="button" key={tag} aria-pressed={selectedTags.has(tag)}
                     aria-label={tagLabels[tag][locale]} title={tagLabels[tag][locale]}
@@ -188,7 +175,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
                   </button>
                 ))}
               </div>
-              <div className="we-tag-field">
+              {customTags.length > 0 && <div className="we-tag-field">
                 {customTags.map(tag => (
                   <button
                     type="button" key={tag} aria-label={t(`Quitar etiqueta ${tag}`, `Remove tag ${tag}`)}
@@ -197,24 +184,10 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
                     {tag}<X size={14} />
                   </button>
                 ))}
-                <input
-                  id="we-tags" name="tags"
-                  placeholder={customTags.length
-                    ? t('Añadir etiqueta', 'Add tag')
-                    : t('Separa las etiquetas con comas', 'Separate tags with commas')}
-                  value={tagInput}
-                  onChange={event => updateTags(event.target.value)}
-                  onKeyDown={event => {
-                    if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                      event.preventDefault()
-                      updateTags(`${tagInput},`)
-                    }
-                  }}
-                />
-              </div>
+              </div>}
             </div>
             <label className="we-tags">
-              <span className="we-label">{t('Enlace de música', 'Music link')} <span>{t('Opcional', 'Optional')}</span></span>
+              <span className="we-label">{t('Enlace de música', 'Music link')}</span>
               <input className="we-input" type="url" name="musicUrl" autoCapitalize="none" placeholder="https://…"
                 value={music} onChange={event => setMusic(event.target.value)} aria-invalid={error?.field === 'musicUrl'} />
             </label>

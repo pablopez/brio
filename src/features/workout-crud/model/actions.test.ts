@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { brioCodec, LocalWorkoutRepository, parseRoutine, type WorkoutPayload } from '@/entities/workout'
-import { deleteWorkout, saveWorkout } from './actions'
+import { deleteWorkout, saveDefaultWorkouts, saveWorkout } from './actions'
 
 const payload: WorkoutPayload = {
   name: 'Tabata', author: 'Pablo', repeat: 2, tags: ['hiit'],
@@ -17,6 +17,20 @@ afterEach(() => {
 })
 
 describe('Biblioteca local', () => {
+  it('evita añadir rutinas iniciales si ya hay entrenamientos', async () => {
+    const stored = await saveWorkout(repository, payload)
+    expect(await saveDefaultWorkouts(repository, [payload])).toEqual([stored])
+    expect(await repository.list()).toEqual([stored])
+  })
+
+  it('deshace una carga parcial si falla el almacenamiento', async () => {
+    vi.spyOn(repository, 'save')
+      .mockImplementationOnce(item => new LocalWorkoutRepository().save(item))
+      .mockRejectedValueOnce(new Error('Sin espacio'))
+    await expect(saveDefaultWorkouts(repository, [payload, payload])).rejects.toThrow('Sin espacio')
+    expect(await repository.list()).toEqual([])
+  })
+
   it('conserva los comentarios hasta que el entrenamiento se modifica', async () => {
     const raw = '# original\nname: Día 1\nmusic: https://example.com/hiit\n40s Plancha'
     const parsed = parseRoutine(raw)

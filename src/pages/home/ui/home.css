@@ -37,24 +37,26 @@
   .runner { transform: none }
   .runner img { width: 60%; aspect-ratio: 1 }
 }
-.welcome h1 { color: var(--color-accent); font-size: clamp(29px, min(9.3vw, 7.3dvh), 66px); line-height: 1.05 }
-.welcome p {
-  margin: 14px auto 0;
-  max-width: 370px;
-  font-size: clamp(14px, 3.8vw, 16px);
-  letter-spacing: -.014em;
-  line-height: 1.55;
-  text-wrap: balance;
-  color: var(--color-muted);
+.welcome-start {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-width: clamp(176px, 55vw, 256px);
+  min-height: 64px;
+  padding: 12px 32px 16px;
+  color: var(--color-accent);
+  font-size: clamp(36px, min(11vw, 7dvh), 56px);
+  transition: color .15s, transform .15s;
 }
+.welcome-start:enabled:hover { color: var(--color-accent-hover) }
+.welcome-start:enabled:active { transform: scale(.96) }
 .library { padding: clamp(18px, 3dvh, 32px) 0 calc(70px + env(safe-area-inset-bottom)) }
 @media (max-width: 600px) {
   .home-top .display { font-size: 32px }
   .welcome { padding-bottom: calc(12dvh + env(safe-area-inset-bottom)) }
-  .welcome p { max-width: 335px }
 }
 @media (max-height: 650px) {
   .welcome { padding-bottom: 24px }
   .runner { width: min(76%, 39dvh); margin-bottom: 18px }
-  .welcome p { margin-top: 10px }
 }
