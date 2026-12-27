@@ -47,24 +47,14 @@
   text-wrap: balance;
   color: var(--color-muted);
 }
-.welcome-actions { display: grid; width: min(100%, 340px); gap: 12px; margin-top: clamp(24px, 4dvh, 40px) }
-.welcome-actions .btn { min-height: 56px; font-size: 16px }
-.library { padding: clamp(44px, 9vh, 100px) 0 calc(70px + env(safe-area-inset-bottom)) }
-.library-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; margin-bottom: 32px }
-.library h1 { color: var(--color-accent); font-size: clamp(32px, 9vw, 52px) }
-.library-actions { display: flex; flex-wrap: wrap; gap: 12px }
+.library { padding: clamp(18px, 3dvh, 32px) 0 calc(70px + env(safe-area-inset-bottom)) }
 @media (max-width: 600px) {
   .home-top .display { font-size: 32px }
   .welcome { padding-bottom: calc(12dvh + env(safe-area-inset-bottom)) }
   .welcome p { max-width: 335px }
-  .library-actions { width: 100%; gap: 8px }
-  .library-actions .btn { padding-inline: 8px; font-size: 13px; flex-grow: 1; min-height: 46px; gap: 5px }
-  .library-actions .btn svg { width: 17px }
 }
 @media (max-height: 650px) {
   .welcome { padding-bottom: 24px }
   .runner { width: min(76%, 39dvh); margin-bottom: 18px }
   .welcome p { margin-top: 10px }
-  .welcome-actions { margin-top: 20px; gap: 10px }
-  .welcome-actions .btn { min-height: 48px }
 }

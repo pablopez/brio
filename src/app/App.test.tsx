@@ -8,6 +8,7 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 const input = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const repo = new LocalWorkoutRepository()
 const mount = () => render(<StrictMode><App repository={repo} /></StrictMode>)
+const openMenu = async (name = 'Menú') => fireEvent.click(await screen.findByRole('button', { name }))
 
 beforeEach(() => {
   localStorage.clear()
@@ -40,13 +41,14 @@ it.each(['', '%rotO', encodeImportText('name: Sin intervalos')])('rechaza un enl
   expect(await screen.findByRole('alert')).toHaveTextContent('The workout link is invalid or incomplete.')
   expect(await repo.list()).toEqual([])
   click('Close')
+  click('Menu')
   click('Import')
   expect(screen.getByText('Choose file')).toBeVisible()
 })
 
 it('permite corregir el texto pegado, guardar y abrir el panel para compartir', async () => {
   mount()
-  await screen.findByText('Importar')
+  await openMenu()
   click('Importar')
   click('Pegar texto')
   const pasted = screen.getByLabelText('Texto de la rutina')
@@ -68,6 +70,34 @@ it('permite corregir el texto pegado, guardar y abrir el panel para compartir', 
   expect(screen.getByText('Descargar archivo (.brio)')).toBeVisible()
 })
 
+it('abre la música desde la tarjeta y reserva las acciones de biblioteca para el menú', async () => {
+  const musicUrl = 'https://example.org/lista'
+  await repo.save({
+    id: '1', name: 'Circuito', author: 'Ana', tags: ['cardio'], musicUrl, repeat: 1,
+    source: 'local', schemaVersion: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    hiit: [{ duration: 30, exercise: 'Salto', type: 'work' }],
+  })
+  mount()
+  const card = within(await screen.findByRole('listitem'))
+  expect(screen.queryByText('Mis entrenamientos')).toBeNull()
+  expect(screen.queryByText('Nuevo entrenamiento')).toBeNull()
+  expect(screen.queryByText('Importar')).toBeNull()
+  const music = card.getByRole('link', { name: 'Abrir lista de música' })
+  expect(music).toHaveAttribute('href', musicUrl)
+  expect(music).toHaveAttribute('target', '_blank')
+  expect(music).toHaveAttribute('rel', 'noopener noreferrer')
+  fireEvent.click(music)
+  expect(screen.queryByRole('button', { name: 'Iniciar' })).toBeNull()
+  expect(screen.getByRole('group', { name: 'Filtrar por etiqueta' })).toBeVisible()
+  await openMenu()
+  const menu = within(screen.getByRole('dialog', { name: 'Menú' }))
+  expect(menu.getByText('Nuevo entrenamiento')).toBeVisible()
+  expect(menu.getByText('Importar')).toBeVisible()
+  click('Cerrar')
+  click('Circuito')
+  expect(screen.getByRole('button', { name: 'Iniciar' })).toBeVisible()
+})
+
 it('filtra juntas las rutinas con una etiqueta y su alias', async () => {
   for (const [id, tag] of ['Fuerza', 'strength', 'Otro'].entries()) {
     await repo.save({
@@ -78,6 +108,7 @@ it('filtra juntas las rutinas con una etiqueta y su alias', async () => {
   }
   mount()
   await screen.findByText('Clase 2')
+  expect(screen.queryByRole('link')).toBeNull()
   click('Fuerza')
   expect(screen.getByText('Clase 0')).toBeVisible()
   expect(screen.getByText('Clase 1')).toBeVisible()
@@ -88,8 +119,7 @@ it('filtra juntas las rutinas con una etiqueta y su alias', async () => {
 
 it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del usuario', async () => {
   const first = mount()
-  await screen.findByText('Crear entrenamiento')
-  click('Ajustes')
+  await openMenu()
   const language = screen.getByRole('combobox', { name: 'Idioma' })
   expect(language).toHaveValue('es')
   fireEvent.change(language, { target: { value: 'en' } })
@@ -97,8 +127,8 @@ it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del us
   click('Close')
   first.unmount()
   mount()
-  await screen.findByText('Create workout')
-  click('Create workout')
+  await openMenu('Menu')
+  click('New workout')
   expect(screen.getByRole('button', { name: 'Work, interval 1' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('button', { name: 'Rest, interval 2' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByLabelText('Exercise for interval 2')).toHaveValue('Rest')
@@ -132,8 +162,11 @@ it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del us
 
 it('crea y conserva una sesión, permite cancelar la edición en pausa y reinicia al guardar', async () => {
   const view = mount()
-  await screen.findByText('Crear entrenamiento')
-  click('Crear entrenamiento')
+  await screen.findByText('¿Listo para entrenar?')
+  expect(screen.queryByRole('button', { name: 'Nuevo entrenamiento' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Importar' })).toBeNull()
+  await openMenu()
+  click('Nuevo entrenamiento')
   input(/^Nombre/, 'Tabata Core 4m')
   input(/^Autor/, 'Pablo')
   input(/^Ejercicio del intervalo 1$/, 'Plancha frontal')
@@ -170,13 +203,13 @@ it('crea y conserva una sesión, permite cancelar la edición en pausa y reinici
   expect(await repo.list()).toHaveLength(1)
   click('Eliminar Plancha')
   click('Eliminar')
-  await screen.findByText('Crear entrenamiento')
+  await screen.findByText('¿Listo para entrenar?')
   expect(await repo.list()).toEqual([])
 })
 
 it('rechaza un archivo roto sin guardar, importa otro y mantiene la pausa al cerrar el menú', async () => {
   mount()
-  await screen.findByText('Importar')
+  await openMenu()
   click('Importar')
   const load = (text: string) => fireEvent.change(screen.getByLabelText('Archivo de entrenamiento'), {
     target: { files: [new File([text], 'entrenamiento.json', { type: 'application/json' })] },
@@ -200,7 +233,7 @@ it('rechaza un archivo roto sin guardar, importa otro y mantiene la pausa al cer
   click('Menú de sesión')
   click('Salir del entrenamiento')
   fireEvent.click(within(screen.getByRole('dialog')).getByText('Salir'))
-  click('Ajustes')
+  click('Menú')
   expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'false')
   expect(await repo.list()).toMatchObject([{ name: 'Fuerza', source: 'imported' }])
 })

@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ChevronRight, Download, Globe, Info, LogOut, Pencil, Play, Smartphone, MonitorUp, RefreshCw } from 'lucide-react'
 import { appVersion, type Preferences } from '@/shared/config'
 import { useI18n } from '@/shared/i18n'
 import { Dialog } from '@/shared/ui'
 
 interface Props {
+  children?: ReactNode
   preferences: Preferences
   onClose: () => void
   session?: {
@@ -15,7 +16,7 @@ interface Props {
   }
 }
 
-export function SessionMenu({ preferences, session, onClose }: Props) {
+export function SessionMenu({ preferences, session, onClose, children }: Props) {
   const { t, locale, setLocale } = useI18n()
   const [panel, setPanel] = useState<'main' | 'about' | 'exit'>('main')
   const { keepAwake, onKeepAwake, offlineReady, installed, install, update } = preferences
@@ -44,7 +45,8 @@ export function SessionMenu({ preferences, session, onClose }: Props) {
     </Dialog>
   )
   return (
-    <Dialog title={session ? t('Sesión en pausa', 'Workout paused') : t('Ajustes', 'Settings')} onClose={onClose}>
+    <Dialog title={session ? t('Sesión en pausa', 'Workout paused') : t('Menú', 'Menu')} onClose={onClose}>
+      {children}
       {session && <button className="btn btn-primary mb-3 w-full" onClick={session.onResume}><Play size={18} fill="currentColor" /> {t('Reanudar', 'Resume')}</button>}
       {session && <>
         <button className="menu-row" onClick={session.onEdit}><Pencil size={20} /> {t('Editar entrenamiento', 'Edit workout')}</button>

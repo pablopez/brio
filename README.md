@@ -1,6 +1,6 @@
 # Brio
 
-Temporizador HIIT para móvil. Permite crear, editar y guardar rutinas en el navegador, entrenar sin conexión e intercambiar archivos JSON, `.brio` y `.txt`. La interfaz se inicia en español. En **Ajustes → Idioma** puedes elegir inglés.
+Temporizador HIIT para móvil. Permite crear, editar y guardar rutinas en el navegador, entrenar sin conexión e intercambiar archivos JSON, `.brio` y `.txt`. La interfaz se inicia en español. En **Menú → Idioma** puedes elegir inglés.
 
 ## Probar la aplicación
 
@@ -17,7 +17,7 @@ Los entrenamientos y las preferencias se guardan por navegador y origen. Exporta
 
 ## Importar y compartir
 
-En **Importar** puedes abrir un archivo, pegar una rutina o descargarla desde una URL. Prueba el [ejemplo de 45 minutos](docs/hiit-45.brio) y consulta la [guía del formato .brio](docs/BRIO_FORMAT.md). Desde cada tarjeta puedes compartir por WhatsApp o email, copiar el texto y descargar archivos. Tanto el nombre de la rutina como el de cada intervalo admiten hasta 40 caracteres. Si omites el autor, Brio usa «Anónimo».
+Abre el menú de tres líneas para elegir **Nuevo entrenamiento** o **Importar**. Puedes abrir un archivo, pegar una rutina o descargarla desde una URL. Prueba el [ejemplo de 45 minutos](docs/hiit-45.brio) y consulta la [guía del formato .brio](docs/BRIO_FORMAT.md). Desde cada tarjeta puedes compartir por WhatsApp o email, copiar el texto y descargar archivos. Si la rutina tiene música, pulsa la nota junto a las etiquetas para abrir la lista. Tanto el nombre de la rutina como el de cada intervalo admiten hasta 40 caracteres. Si omites el autor, Brio usa «Anónimo».
 
 ## PWA y pruebas
 
@@ -26,7 +26,7 @@ npm run build
 npm run preview
 ```
 
-La compilación de producción en `dist/` incluye el service worker. La instalación y el modo sin conexión requieren HTTPS o un servidor en localhost. Abre la aplicación una vez con conexión y consulta **Ajustes → Sobre la app** para comprobar el estado de la caché. Los cambios de versión se aplican desde Ajustes, fuera de la sesión.
+La compilación de producción en `dist/` incluye el service worker. La instalación y el modo sin conexión requieren HTTPS o un servidor en localhost. Abre la aplicación una vez con conexión y consulta **Menú → Sobre la app** para comprobar el estado de la caché. Los cambios de versión se aplican desde el menú de Inicio, fuera de la sesión.
 
 | Comando | Comprobación |
 | --- | --- |

@@ -63,7 +63,7 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
                 {item.repeat} {item.repeat === 1 ? t('ronda', 'round') : t('rondas', 'rounds')}
               </span>
             </div>
-            <div className="mt-3 mb-5"><WorkoutTags tags={item.tags} /></div>
+            <div className="mt-3 mb-5"><WorkoutTags tags={item.tags} musicUrl={item.musicUrl} /></div>
             <div className="mt-auto -mb-2 flex items-center justify-between text-muted">
               <button onClick={() => onEdit(item)} className="relative inline-flex h-10 items-center gap-2 pr-4 text-sm font-medium hover:text-paper" aria-label={t('Editar ', 'Edit ') + item.name} title={t('Editar entrenamiento', 'Edit workout')}>
                 <Pencil size={16} />

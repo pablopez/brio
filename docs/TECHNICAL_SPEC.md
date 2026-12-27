@@ -98,7 +98,7 @@ Los tiempos de la tabla son absolutos desde el comienzo de la sesión. Al llegar
 
 ### 3.1. Inicio · Biblioteca
 
-Con la biblioteca vacía, la portada muestra el corredor animado de Brio sobre dos acciones centradas. **Crear entrenamiento** es la acción principal e **Importar** permite seleccionar un archivo, pegar texto o introducir una URL.
+La cabecera muestra la marca de Brio y un menú de tres líneas. Sus primeras opciones son **Nuevo entrenamiento** e **Importar**. Esta última permite seleccionar un archivo, pegar texto o introducir una URL. Con la biblioteca vacía, la portada muestra el corredor animado de Brio y una indicación para abrir el menú.
 
 **Compartir archivo** usa Web Share con título y un adjunto de tipo `text/plain`. Si el dispositivo rechaza `.brio`, se prueba `.brio.txt`. Si no puede compartir, se descarga el archivo. Cancelar el menú no inicia ninguna otra operación. Email conserva el resumen comentado y el bloque de texto.
 
@@ -106,7 +106,7 @@ Con la biblioteca vacía, la portada muestra el corredor animado de Brio sobre d
 
 El catálogo de etiquetas incluye `cardio`, `strength`, `equipment`, `no-equipment`, `15min`, `30min`, `45min`, `outdoor` e `indoor`. Los alias se agrupan en los filtros y se reconocen al editar. Las etiquetas personalizadas conservan su texto.
 
-Con entrenamientos guardados, una barra de acciones permite crear e importar rutinas. El listado se puede filtrar por etiquetas. Cada tarjeta muestra el nombre, el autor, las etiquetas, el número de rondas y la duración total en `mm:ss`. Tocar la tarjeta abre el reproductor en `ready`. Los controles de edición y eliminación funcionan de forma independiente.
+Con entrenamientos guardados, los filtros por etiqueta quedan justo debajo de la cabecera, seguidos de las tarjetas. Cada tarjeta muestra el nombre, el autor, las etiquetas, el número de rondas y la duración total en `mm:ss`. Si hay un enlace de música válido, aparece una nota pulsable junto a las etiquetas. Abre la lista en otra pestaña y mantiene la biblioteca en pantalla. Tocar el resto de la tarjeta abre el reproductor en `ready`. Los controles de edición, compartir, exportación y eliminación funcionan de forma independiente.
 
 ### 3.2. Entrenando · Reproductor a pantalla completa
 
@@ -123,7 +123,7 @@ El contador muestra los segundos restantes redondeados hacia arriba. El motor co
 
 ### 3.3. Menú y gestión
 
-El icono de menú aparece en pausa. Mientras el menú o un diálogo estén abiertos, sus eventos no deben alcanzar el control de reanudación del fondo. Cerrar el menú devuelve a la pausa. Inicio también puede ofrecer acceso a las preferencias y a la información de la aplicación.
+Durante el entrenamiento, el icono de menú aparece en pausa. Mientras el menú o un diálogo estén abiertos, sus eventos no deben alcanzar el control de reanudación del fondo. Cerrar el menú devuelve a la pausa. El menú de Inicio también ofrece acceso a las preferencias y a la información de la aplicación.
 
 | Acción | Resultado |
 | --- | --- |
@@ -132,7 +132,7 @@ El icono de menú aparece en pausa. Mientras el menú o un diálogo estén abier
 | **Editar entrenamiento** | Abre el formulario con la rutina actual. Tras guardar, ofrece reiniciar con los cambios o volver a Inicio. |
 | **Exportar entrenamiento (JSON)** | Descarga `<slug-name>.json` con el contenido de `WorkoutPayload`. En móviles puede añadirse la opción de compartir mediante Web Share API. |
 | **Mantener la pantalla encendida (Always-On Display)** | Guarda la preferencia en el dispositivo y la aplica al entrar en `running`. |
-| **Idioma** | Permite elegir Español o English desde Ajustes o el menú de pausa. |
+| **Idioma** | Permite elegir Español o English desde el menú de Inicio o el de pausa. |
 | **Sobre la app** | Muestra la versión, el propósito, la autoría, la [licencia MIT](../LICENSE), el estado de instalación de la PWA y la disponibilidad sin conexión. |
 
 #### Editor compartido

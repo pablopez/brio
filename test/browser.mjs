@@ -33,16 +33,17 @@ async function checkMobile(browser, url, viewport) {
     async function remove(name) {
       await tap('Eliminar ' + name)
       await tap('Eliminar')
-      await button('Crear entrenamiento').waitFor()
+      await heading('¿Listo para entrenar?')
     }
 
     await page.goto(url)
-    await button('Crear entrenamiento').waitFor()
+    await button('Menú').waitFor()
     await page.waitForFunction(async () => {
       const registration = await navigator.serviceWorker.ready
       return registration.active?.state === 'activated' && navigator.serviceWorker.controller !== null
     }, undefined, { timeout: 30_000 })
-    await tap('Crear entrenamiento')
+    await tap('Menú')
+    await tap('Nuevo entrenamiento')
     await fill('Nombre', 'Rutina inicial')
     await fill('Autor', 'Pablo')
     await fill('Rondas', '1')
@@ -54,6 +55,16 @@ async function checkMobile(browser, url, viewport) {
     await fill('Segundos del intervalo 2', '1')
     await tap('Guardar entrenamiento')
     await button('Rutina inicial').waitFor()
+    const playlist = 'https://example.org/lista'
+    await context.route(playlist, route => route.fulfill({ contentType: 'text/plain', body: 'Lista de prueba' }))
+    const [tab] = await Promise.all([
+      context.waitForEvent('page', { timeout: 10000 }),
+      page.getByRole('link', { name: 'Abrir lista de música' }).tap(),
+    ])
+    await tab.waitForURL(playlist)
+    await tab.close()
+    await context.unroute(playlist)
+    assert.ok(await button('Rutina inicial').isVisible())
     await tap('Editar Rutina inicial')
     assert.equal(await button('Sin material').getAttribute('aria-pressed'), 'true')
     await fill('Nombre', 'Rutina editada')
@@ -121,6 +132,7 @@ async function checkMobile(browser, url, viewport) {
       ],
     })
     await remove('Saltos 2s')
+    await tap('Menú')
     await tap('Importar')
     const [chooser] = await Promise.all([
       page.waitForEvent('filechooser'),
@@ -140,7 +152,7 @@ async function checkMobile(browser, url, viewport) {
     await tap('Volver a Inicio')
     await remove('Saltos 2s')
     await page.reload()
-    await button('Crear entrenamiento').waitFor()
+    await heading('¿Listo para entrenar?')
     assert.deepEqual(errors, [], 'Excepciones sin gestionar en el navegador')
     console.log(`✓ ${viewport.width} × ${viewport.height} · Biblioteca, recarga sin red, sesión e intercambio JSON`)
   } finally {

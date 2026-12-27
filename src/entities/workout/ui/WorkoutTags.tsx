@@ -1,6 +1,7 @@
 import { BicepsFlexed, Dumbbell, Heart, House, Sun } from 'lucide-react'
 import { tagLabels, useI18n } from '@/shared/i18n'
 import { isPresetTag, normalizeTags } from '../model/tags'
+import { MusicLink } from './MusicLink'
 
 const icons = {
   cardio: Heart, strength: BicepsFlexed, equipment: Dumbbell, 'no-equipment': Dumbbell,
@@ -22,7 +23,7 @@ export function TagIcon({ tag }: { tag: string }) {
   )
 }
 
-export function WorkoutTags({ tags }: { tags: string[] }) {
+export function WorkoutTags({ tags, musicUrl }: { tags: string[]; musicUrl?: string }) {
   return (
     <div className="flex flex-wrap gap-1.5 text-xs text-muted">
       {normalizeTags(tags).map(tag => (
@@ -30,6 +31,8 @@ export function WorkoutTags({ tags }: { tags: string[] }) {
           <TagIcon tag={tag} />
         </span>
       ))}
+      {musicUrl && <MusicLink url={musicUrl} size={19}
+        className="relative z-10 inline-flex min-h-8 min-w-11 items-center justify-center rounded-lg bg-accent/10 px-2.5 py-1 text-accent hover:bg-accent hover:text-black" />}
     </div>
   )
 }
