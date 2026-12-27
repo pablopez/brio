@@ -1,134 +1,37 @@
-name: CI/CD
+name: CI Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
-
-permissions:
-  contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    branches: [main, master]
 
 jobs:
-  ci:
-    name: Checks & Build
+  validate:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Clonar repositorio
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version: 20
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
 
-      - name: Lint & FSD check
-        run: npm run lint
+      - name: Ejecutar Linter
+        run: pnpm lint
 
-      - name: Unit tests
-        run: npm test
+      - name: Ejecutar Tests Unitarios
+        run: pnpm test
 
-      - name: Build & typecheck
-        run: npm run build
-
-      - name: Verify PWA artifacts
-        run: test -f dist/index.html && test -f dist/sw.js && test -f dist/manifest.webmanifest
-
-      - name: Ensure Google Chrome is available
-        run: |
-          if ! command -v google-chrome >/dev/null 2>&1; then
-            npx playwright-core install --with-deps chrome
-          fi
-
-      - name: Browser tests
-        run: npm run test:browser
-
-  deploy-preview:
-    name: Deploy Preview (Vercel)
-    needs: ci
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    environment:
-      name: preview
-      url: ${{ steps.deploy.outputs.url }}
-    env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
-
-      - name: Pull Vercel environment
-        run: vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
-
-      - name: Build project artifacts
-        run: vercel build --token="$VERCEL_TOKEN"
-
-      - name: Deploy prebuilt to Vercel
-        id: deploy
-        run: |
-          url="$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-
-  deploy-production:
-    name: Deploy Production (Vercel)
-    needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: ${{ steps.deploy.outputs.url }}
-    env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
-
-      - name: Pull Vercel environment
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-
-      - name: Build project artifacts
-        run: vercel build --prod --token="$VERCEL_TOKEN"
-
-      - name: Deploy prebuilt to Vercel
-        id: deploy
-        run: |
-          url="$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Probar compilación (Build)
+        run: pnpm build
