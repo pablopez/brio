@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Download, Pencil, Play, Repeat2, Timer, Trash2 } from 'lucide-react'
 import {
-  durationSeconds, needsShorterNames, normalizeTag, normalizeTags, TagIcon, WorkoutTags, type StoredWorkout,
+  durationSeconds, needsShorterNames, normalizeTags, TagIcon, WorkoutTags, type StoredWorkout,
 } from '@/entities/workout'
 import { ShareRoutineControl } from '@/features/share-routine'
 import { exportWorkout } from '@/features/workout-transfer'
@@ -18,24 +18,52 @@ interface ListProps {
 
 export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) {
   const { locale, t } = useI18n()
-  const [filter, setFilter] = useState<string>()
+  const [filters, setFilters] = useState<string[]>([])
   const [selected, setSelected] = useState<StoredWorkout>()
   const [error, setError] = useState('')
-  const tags = normalizeTags(workouts.flatMap(item => item.tags))
-  const current = filter && tags.includes(filter) ? filter : undefined
-  const filtered = current ? workouts.filter(item => item.tags.some(tag => normalizeTag(tag) === current)) : workouts
+  const { tags, tagsByWorkout } = useMemo(() => {
+    const tags = new Set<string>()
+    const tagsByWorkout = workouts.map(item => {
+      const normalized = normalizeTags(item.tags)
+      for (const tag of normalized) tags.add(tag)
+      return new Set(normalized)
+    })
+    return { tags, tagsByWorkout }
+  }, [workouts])
+  const active = filters.filter(tag => tags.has(tag))
+  const filtered = workouts.filter((_, index) => active.every(tag => tagsByWorkout[index].has(tag)))
   const close = () => { setSelected(undefined); setError('') }
+
+  function toggleFilter(tag?: string) {
+    if (!tag) setFilters([])
+    else if (active.includes(tag)) setFilters(active.filter(value => value !== tag))
+    else setFilters([...active, tag])
+  }
 
   return (
     <>
-      {tags.length > 0 && (
-        <div className="mb-6 flex gap-2 overflow-x-auto py-1.5 px-1" role="group" aria-label={t('Filtrar por etiqueta', 'Filter by tag')}>
+      {tags.size > 0 && (
+        <div className="-mx-1.5 mb-4 flex max-h-44 flex-wrap gap-2 overflow-y-auto p-1.5" role="group"
+          aria-label={t('Filtrar por etiqueta', 'Filter by tag')}
+          aria-description={t('Se muestran los entrenamientos con todas las etiquetas seleccionadas.', 'Workouts must match all selected tags.')}>
           {[undefined, ...tags].map(tag => (
-            <button type="button" key={tag ?? ''} aria-pressed={current === tag} onClick={() => setFilter(tag)}
-              className="inline-flex min-h-11 max-w-64 shrink-0 items-center rounded-full border border-line px-4 py-2 text-sm font-medium text-muted aria-pressed:border-accent/40 aria-pressed:bg-accent/10 aria-pressed:text-accent">
+            <button type="button" key={tag ?? ''} aria-pressed={tag ? active.includes(tag) : active.length === 0}
+              onClick={() => toggleFilter(tag)}
+              className="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center rounded-full border border-line px-3 py-2 text-sm font-medium text-muted aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-black">
               {tag ? <TagIcon tag={tag} /> : t('Todos', 'All')}
             </button>
           ))}
+        </div>
+      )}
+      {!filtered.length && (
+        <div className="grid justify-items-center gap-4 py-10 text-center">
+          <p role="status" className="max-w-xs text-muted">{t(
+            'No hay entrenamientos con todas estas etiquetas.',
+            'No workouts match all selected tags.',
+          )}</p>
+          <button type="button" className="btn btn-secondary text-accent" onClick={() => setFilters([])}>
+            {t('Limpiar filtros', 'Clear filters')}
+          </button>
         </div>
       )}
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

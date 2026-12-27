@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ChevronRight, Download, Globe, Info, LogOut, Pencil, Play, Smartphone, MonitorUp, RefreshCw } from 'lucide-react'
+import { ChevronRight, Download, Globe, Info, Linkedin, LogOut, Pencil, Play, Smartphone, MonitorUp, RefreshCw } from 'lucide-react'
 import { appVersion, type Preferences } from '@/shared/config'
 import { useI18n } from '@/shared/i18n'
 import { Dialog } from '@/shared/ui'
@@ -32,15 +32,22 @@ export function SessionMenu({ preferences, session, onClose, children }: Props) 
   )
   if (panel === 'about') return (
     <Dialog title={t('Sobre Brio', 'About Brio')} onClose={back}>
-      <p className="text-[15px] leading-relaxed">{t('Un temporizador de intervalos para crear y practicar rutinas HIIT. Tus entrenamientos se guardan en este navegador.', 'An interval timer to create and run HIIT workouts. Your workouts are stored in this browser.')}</p>
-      <dl className="my-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm text-muted [&>dd]:text-right [&>dd]:text-paper">
-        <dt>{t('Versión', 'Version')}</dt><dd>{appVersion}</dd>
-        <dt>{t('Autor', 'Author')}</dt><dd>Pablo López Jiménez</dd>
+      <p className="text-sm min-[360px]:text-[15px] min-[360px]:leading-relaxed">{t('Un temporizador de intervalos para crear y practicar rutinas HIIT. Tus entrenamientos se guardan en este navegador.', 'An interval timer to create and run HIIT workouts. Your workouts are stored in this browser.')}</p>
+      <dl className="my-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-muted min-[360px]:my-6 min-[360px]:gap-y-3 [&>dd]:text-right [&>dd]:text-paper">
         <dt>{t('Licencia', 'License')}</dt><dd>MIT</dd>
         <dt>{t('Modo de uso', 'Mode')}</dt><dd>{installed ? t('Aplicación instalada', 'Installed app') : t('Navegador', 'Browser')}</dd>
         <dt>{t('Sin conexión', 'Offline access')}</dt><dd>{offlineReady ? t('Disponible', 'Available') : t('Caché no disponible', 'Not cached')}</dd>
       </dl>
-      {!installed && !install && <p className="mb-5 text-sm text-muted">{t('Si tu navegador lo admite, usa su menú para añadir Brio a la pantalla de inicio.', 'If supported, use your browser menu to add Brio to your home screen.')}</p>}
+      {!installed && !install && <p className="mb-3 text-sm text-muted min-[360px]:mb-5">{t('Si tu navegador lo admite, usa su menú para añadir Brio a la pantalla de inicio.', 'If supported, use your browser menu to add Brio to your home screen.')}</p>}
+      <div className="mb-2 flex flex-col items-center border-t border-line pt-2 text-center text-sm text-muted min-[360px]:mb-4 min-[360px]:pt-4">
+        <span>{t('Desarrollado por', 'Developed by')}</span>
+        <a href="https://www.linkedin.com/in/pablo-lopez-jimenez/" target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent underline underline-offset-4 hover:text-paper">
+          <Linkedin size={17} aria-hidden="true" />
+          Pablo López Jiménez<span className="sr-only">{t(' en LinkedIn', ' on LinkedIn')}</span>
+        </a>
+        <span className="text-xs">{t('Versión', 'Version')} {appVersion} · © {new Date().getFullYear()}</span>
+      </div>
       <button className="btn btn-secondary w-full" onClick={back}>{t('Volver', 'Back')}</button>
     </Dialog>
   )

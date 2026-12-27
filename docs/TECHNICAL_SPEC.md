@@ -108,6 +108,8 @@ Al pulsar el botón, Brio lee `/workouts/defaults.json` del mismo dominio, selec
 
 El catálogo de etiquetas incluye `cardio`, `strength`, `equipment`, `no-equipment`, `15min`, `30min`, `45min`, `outdoor` e `indoor`. Los alias se agrupan en los filtros y se reconocen al editar. Las etiquetas personalizadas conservan su texto.
 
+Al combinar filtros, la biblioteca muestra los entrenamientos que contienen todas las etiquetas seleccionadas. Volver a pulsar una etiqueta la desactiva y **Todos** elimina la selección. Si ningún entrenamiento cumple la combinación, se ofrece **Limpiar filtros**.
+
 Con entrenamientos guardados, los filtros por etiqueta quedan justo debajo de la cabecera, seguidos de las tarjetas. Cada tarjeta muestra el nombre, el autor, las etiquetas, el número de rondas y la duración total en `mm:ss`. Si hay un enlace de música válido, aparece una nota pulsable junto a las etiquetas. Abre la lista en otra pestaña y mantiene la biblioteca en pantalla. Tocar el resto de la tarjeta abre el reproductor en `ready`. Los controles de edición, compartir, exportación y eliminación funcionan de forma independiente.
 
 ### 3.2. Entrenando · Reproductor a pantalla completa
@@ -135,7 +137,7 @@ Durante el entrenamiento, el icono de menú aparece en pausa. Mientras el menú 
 | **Exportar entrenamiento (JSON)** | Descarga `<slug-name>.json` con el contenido de `WorkoutPayload`. En móviles puede añadirse la opción de compartir mediante Web Share API. |
 | **Mantener la pantalla encendida (Always-On Display)** | Guarda la preferencia en el dispositivo y la aplica al entrar en `running`. |
 | **Idioma** | Permite elegir Español o English desde el menú de Inicio o el de pausa. |
-| **Sobre la app** | Muestra la versión, el propósito, la autoría, la [licencia MIT](../LICENSE), el estado de instalación de la PWA y la disponibilidad sin conexión. |
+| **Sobre la app** | Muestra la versión, el propósito, la autoría con enlace al [perfil de LinkedIn de Pablo López Jiménez](https://www.linkedin.com/in/pablo-lopez-jimenez/), la [licencia MIT](../LICENSE), el estado de instalación de la PWA y la disponibilidad sin conexión. |
 
 #### Editor compartido
 

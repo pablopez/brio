@@ -140,10 +140,11 @@ it('abre la música desde la tarjeta y reserva las acciones de biblioteca para e
   expect(screen.getByRole('button', { name: 'Iniciar' })).toBeVisible()
 })
 
-it('filtra juntas las rutinas con una etiqueta y su alias', async () => {
-  for (const [id, tag] of ['Fuerza', 'strength', 'Otro'].entries()) {
+it('combina etiquetas, alias y etiquetas personalizadas y permite quitar filtros', async () => {
+  const groups = [['Fuerza', 'sin-material', 'Grupo A'], ['strength', 'equipment'], ['Otro', 'no-equipment']]
+  for (const [id, tags] of groups.entries()) {
     await repo.save({
-      id: String(id), name: 'Clase ' + id, author: 'Ana', tags: [tag], repeat: 1,
+      id: String(id), name: 'Clase ' + id, author: 'Ana', tags, repeat: 1,
       source: 'local', schemaVersion: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
       hiit: [{ duration: 30, exercise: 'Salto', type: 'work' }],
     })
@@ -155,8 +156,40 @@ it('filtra juntas las rutinas con una etiqueta y su alias', async () => {
   expect(screen.getByText('Clase 0')).toBeVisible()
   expect(screen.getByText('Clase 1')).toBeVisible()
   expect(screen.queryByText('Clase 2')).toBeNull()
+  click('Sin material')
+  expect(screen.getAllByRole('listitem')).toHaveLength(1)
+  expect(screen.getByText('Clase 0')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Fuerza', pressed: true })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Sin material', pressed: true })).toBeVisible()
+  click('Grupo A')
+  click('Con material')
+  expect(screen.getByRole('status')).toHaveTextContent('No hay entrenamientos')
+  expect(screen.queryByRole('listitem')).toBeNull()
+  click('Limpiar filtros')
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  click('Sin material')
+  click('Fuerza')
+  click('Sin material')
+  expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  expect(screen.getByRole('button', { name: 'Sin material', pressed: false })).toBeVisible()
   click('Todos')
-  expect(screen.getByText('Clase 2')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Todos', pressed: true })).toBeVisible()
+  expect(screen.getAllByRole('listitem')).toHaveLength(3)
+})
+
+it.each([
+  ['es', 'Menú', 'Sobre la app', 'Desarrollado por', 'Pablo López Jiménez en LinkedIn'],
+  ['en', 'Menu', 'About the app', 'Developed by', 'Pablo López Jiménez on LinkedIn'],
+])('muestra la autoría y el perfil de LinkedIn en %s', async (locale, menu, about, credit, name) => {
+  localStorage.setItem('brio:locale', locale)
+  mount()
+  await openMenu(menu)
+  click(about)
+  expect(screen.getByText(credit)).toBeVisible()
+  const link = screen.getByRole('link', { name })
+  expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/pablo-lopez-jimenez/')
+  expect(link).toHaveAttribute('target', '_blank')
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer')
 })
 
 it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del usuario', async () => {
