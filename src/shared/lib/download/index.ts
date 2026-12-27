@@ -1,9 +1,9 @@
-export function slug(name: string) {
+export function slug(name: string, fallback = 'entrenamiento') {
   return name.normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-|-$/g, '') || 'entrenamiento'
+    .replace(/^-|-$/g, '') || fallback
 }
 
 export function downloadFile(file: Blob, name: string) {

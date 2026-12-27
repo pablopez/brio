@@ -28,7 +28,7 @@ Escribe una propiedad por línea antes del primer intervalo o directiva. No repi
 | `name` | Obligatorio, entre 1 y 40 caracteres. |
 | `author` | Si falta o queda vacío, Brio guarda `Anónimo`. |
 | `tags` | Etiquetas opcionales separadas por comas. Brio descarta los duplicados y las entradas vacías. |
-| `music` | URL HTTPS opcional, escrita directamente, sin sintaxis Markdown. Se guarda como `musicUrl` en JSON. Brio no abre el enlace ni reproduce audio externo. |
+| `music` | URL HTTP o HTTPS opcional, escrita directamente, sin sintaxis Markdown. Se guarda como `musicUrl` en JSON. Pulsa la nota junto a Play para abrir el enlace en otra pestaña sin iniciar la sesión. |
 
 ## Intervalos
 
@@ -57,9 +57,11 @@ Cada directiva y el final del archivo cierran el bloque previo. Las repeticiones
 
 ## Compartir y conservar una copia
 
-Desde el icono **Compartir** de la tarjeta puedes revisar el texto, copiarlo o descargar el archivo. Si el dispositivo admite compartir archivos, también aparece **Compartir archivo**. WhatsApp y Email reciben una primera línea de resumen que funciona como comentario. Puedes pegar el mensaje completo en Brio. Solo se abre la aplicación externa cuando eliges el enlace.
+Desde **Compartir** puedes revisar la rutina, copiar el texto o descargar el archivo. Para enviarlo por WhatsApp pulsa **Compartir archivo** y elige WhatsApp en el menú del dispositivo. Si el navegador no puede compartirlo, adjunta la descarga manualmente. Brio acepta tanto `.brio` como `.brio.txt`.
 
-La app oculta el enlace de Email si su longitud codificada supera 1.800 caracteres y el de WhatsApp si supera 4.000. En esos casos se puede copiar o descargar el texto íntegro. Si el portapapeles no está disponible aparece el texto seleccionado para copiar a mano.
+También puedes pulsar **Copiar enlace**. Quien lo abra verá el texto de la rutina y podrá revisarlo antes de pulsar **Importar**. El enlace contiene la rutina completa, incluidos sus comentarios. Si la aplicación de mensajería corta un enlace largo, comparte el archivo.
+
+Email añade una primera línea de resumen como comentario. La app oculta esta opción si la longitud codificada supera los 1.800 caracteres. Si el portapapeles no está disponible aparece el texto seleccionado para copiar a mano.
 
 Al descargar una rutina importada sin cambios se recupera su texto original, incluidos los comentarios. Revísalos antes de compartir. Tras modificarla, Brio genera el texto a partir de los datos guardados. Las parejas de trabajo y descanso con etiqueta «Descanso» se compactan en una línea. Para preservar exactamente la estructura de rondas de un JSON, los saltos de línea en los campos o las etiquetas que incluyen comas, utiliza la opción **Exportar JSON**.
 

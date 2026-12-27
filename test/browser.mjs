@@ -47,12 +47,15 @@ async function checkMobile(browser, url, viewport) {
     await fill('Autor', 'Pablo')
     await fill('Rondas', '1')
     await fill('Etiquetas', 'casa, salto, casa')
+    await tap('Sin material')
+    await fill('Enlace de música', 'https://example.org/lista')
     await fill('Ejercicio del intervalo 1', 'Salto')
     await fill('Segundos del intervalo 1', '20')
     await fill('Segundos del intervalo 2', '1')
     await tap('Guardar entrenamiento')
     await button('Rutina inicial').waitFor()
-    await tap('Editar')
+    await tap('Editar Rutina inicial')
+    assert.equal(await button('Sin material').getAttribute('aria-pressed'), 'true')
     await fill('Nombre', 'Rutina editada')
     await tap('Guardar cambios')
     await button('Rutina editada').waitFor()
@@ -64,6 +67,9 @@ async function checkMobile(browser, url, viewport) {
     assert.equal(await page.evaluate(() => navigator.onLine), false)
     await page.getByText('00:21', { exact: true }).waitFor()
     await tap('Rutina editada')
+    const music = page.getByRole('link', { name: 'Abrir lista de música' })
+    assert.equal(await music.getAttribute('href'), 'https://example.org/lista')
+    await music.tap({ trial: true })
     await tap('Iniciar')
     await heading('Salto')
     await waitForProgress(0.02)
@@ -107,7 +113,8 @@ async function checkMobile(browser, url, viewport) {
     assert.equal(download.suggestedFilename(), 'saltos-2s.json')
     const buffer = await readFile(await download.path())
     assert.deepEqual(JSON.parse(buffer.toString('utf8')), {
-      name: 'Saltos 2s', author: 'Pablo', tags: ['casa', 'salto'], repeat: 1,
+      name: 'Saltos 2s', author: 'Pablo', tags: ['casa', 'salto', 'no-equipment'], repeat: 1,
+      musicUrl: 'https://example.org/lista',
       hiit: [
         { exercise: 'Salto', duration: 1, type: 'work' },
         { exercise: 'Descanso', duration: 1, type: 'rest' },

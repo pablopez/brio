@@ -49,7 +49,7 @@ describe('formato de texto de Brio', () => {
   })
 
   it('acumula los errores del archivo con líneas reales, incluidas las vacías', () => {
-    const result = brioCodec.parse('# falta nombre\nfoo: bar\n\nmusic: http://example.org\n@repeat 0 between 0s\n40x Salto')
+    const result = brioCodec.parse('# falta nombre\nfoo: bar\n\nmusic: ftp://example.org\n@repeat 0 between 0s\n40x Salto')
     expect(result.ok).toBe(false)
     if (result.ok) return
     const cases = [[1, /nombre/], [2, /desconocida/], [4, /HTTPS/], [5, /entero/], [5, /0s/], [6, /40x/], [6, /intervalo/]] as const

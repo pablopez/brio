@@ -72,6 +72,10 @@
 
 .we-tags { grid-column: 1 / -1; }
 .we-tags .we-label { justify-content: start; gap: 8px; }
+.we-presets { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin-bottom: 10px; }
+@media (max-width: 555px) {
+  .we-presets { grid-template-columns: repeat(5, 1fr); }
+}
 .we-tag-field { padding: 6px 12px; flex-wrap: wrap; gap: 6px; }
 .we-tag-field input { flex: 1 1 145px; line-height: 34px; }
 .we-tag-field button {
@@ -110,7 +114,7 @@
 
 .we-index { grid-area: index; color: var(--color-muted); font-size: 21px; }
 .we-type { grid-area: type; display: flex; gap: 6px; }
-.we-type button {
+.we-presets button, .we-type button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -121,7 +125,8 @@
   border-radius: 10px;
   transition: background-color 120ms, color 120ms, border-color 120ms;
 }
-.we-type button[aria-pressed="true"] {
+.we-presets button { width: 100%; }
+.we-presets button[aria-pressed="true"], .we-type button[aria-pressed="true"] {
   color: #000;
   background: var(--color-accent);
   border-color: var(--color-accent);
@@ -144,6 +149,7 @@
 }
 
 @media (hover: hover) {
+  .we-presets button[aria-pressed="false"]:enabled:hover { color: var(--color-accent); border-color: currentColor; }
   :is(.we-header .icon-btn, .we-type button[aria-pressed="false"], .we-tools button, .we-stepper button, .we-add, .we-tag-field button):enabled:hover {
     background: #292c27;
     color: var(--color-accent);

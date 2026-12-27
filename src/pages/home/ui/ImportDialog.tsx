@@ -1,21 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import { FileUp, LoaderCircle } from 'lucide-react'
 import { ImportError, importFile, importText, importUrl } from '@/features/workout-transfer'
-import { detectFormat, type ParseError, type Routine } from '@/entities/workout'
+import { decodeImportText, detectFormat, parseRoutine, type ParseError, type Routine } from '@/entities/workout'
 import { useI18n, translateError } from '@/shared/i18n'
 import { Dialog } from '@/shared/ui'
 
 type Method = 'file' | 'paste' | 'url'
 
-export function ImportDialog({ onClose, onImport }: {
+function initialContent(code?: string) {
+  if (code === undefined) return { raw: '', errors: [] }
+  const raw = decodeImportText(code)
+  if (raw && parseRoutine(raw).ok) return { raw, errors: [] }
+  return { raw: '', errors: [{ message: 'El enlace de entrenamiento no es válido o está incompleto.' }] }
+}
+
+export function ImportDialog({ onClose, onImport, importCode }: {
+  importCode?: string
   onClose: () => void
   onImport: (workout: Routine, source: 'remote' | 'imported') => Promise<void>
 }) {
   const { locale, t } = useI18n()
-  const [method, setMethod] = useState<Method>('file')
+  const [initial] = useState(() => initialContent(importCode))
+  const [method, setMethod] = useState<Method>(importCode === undefined ? 'file' : 'paste')
   const [address, setAddress] = useState('')
-  const [raw, setRaw] = useState('')
-  const [errors, setErrors] = useState<ParseError[]>([])
+  const [raw, setRaw] = useState(initial.raw)
+  const [errors, setErrors] = useState<ParseError[]>(initial.errors)
   const [busy, setBusy] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -78,7 +87,7 @@ export function ImportDialog({ onClose, onImport }: {
           <button disabled={busy} className="btn btn-primary w-full" onClick={() => inputRef.current?.click()}>
             <FileUp size={20} />{t('Elegir archivo', 'Choose file')}
           </button>
-          <p className="mt-3 text-center text-sm text-muted">.brio · .txt · .json · 1 MiB</p>
+          <p className="mt-3 text-center text-sm text-muted">.brio · .brio.txt · .txt · .json · 1 MiB</p>
         </>
       ) : (
         <form noValidate className="grid gap-4" onSubmit={event => { event.preventDefault(); void load() }}>

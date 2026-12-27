@@ -46,7 +46,7 @@ El mismo esquema de Zod valida en tiempo de ejecución los entrenamientos import
 | `name` | `string` | Entre 1 y 40 caracteres después de aplicar `trim()`. |
 | `tags` | `string[]` | Recortar cada etiqueta, descartar las vacías y eliminar duplicados. Se admite `[]`. |
 | `author` | `string` | Nombre o alias. Si se omite o queda vacío, se normaliza a «Anónimo». |
-| `musicUrl` | `string` | URL HTTPS opcional. Corresponde a `music` en el formato de texto. |
+| `musicUrl` | `string` | URL absoluta HTTP o HTTPS opcional. Corresponde a `music` en el formato de texto. La nota junto a Play abre la lista en otra pestaña sin iniciar el temporizador. |
 | `repeat` | `number` | Entero positivo. Indica el número total de rondas. |
 | `hiit` | `Interval[]` | Secuencia ordenada de al menos un intervalo. |
 | `Interval.exercise` | `string` | Entre 1 y 40 caracteres después de recortar espacios. |
@@ -100,7 +100,11 @@ Los tiempos de la tabla son absolutos desde el comienzo de la sesión. Al llegar
 
 Con la biblioteca vacía, la portada muestra el corredor animado de Brio sobre dos acciones centradas. **Crear entrenamiento** es la acción principal e **Importar** permite seleccionar un archivo, pegar texto o introducir una URL.
 
-**Compartir** abre el panel de la tarjeta y genera el mensaje localmente. WhatsApp y Email reciben el resumen comentado y el bloque de texto. La copia y descarga de `.brio` conservan la fuente original mientras los datos públicos sigan intactos. Una edición invalida esa copia y el serializador genera un texto actualizado. Los metadatos nunca se exportan al JSON.
+**Compartir archivo** usa Web Share con título y un adjunto de tipo `text/plain`. Si el dispositivo rechaza `.brio`, se prueba `.brio.txt`. Si no puede compartir, se descarga el archivo. Cancelar el menú no inicia ninguna otra operación. Email conserva el resumen comentado y el bloque de texto.
+
+**Copiar enlace** codifica el texto UTF-8 en Base64URL sin relleno en el fragmento `#import=`. Al arrancar, Brio retira el fragmento del historial, valida el contenido y pide confirmación antes de guardar. La copia, el enlace y la descarga de `.brio` conservan la fuente original mientras los datos públicos sigan intactos. Una edición invalida esa copia y el serializador genera un texto actualizado. Los metadatos nunca se exportan al JSON.
+
+El catálogo de etiquetas incluye `cardio`, `strength`, `equipment`, `no-equipment`, `15min`, `30min`, `45min`, `outdoor` e `indoor`. Los alias se agrupan en los filtros y se reconocen al editar. Las etiquetas personalizadas conservan su texto.
 
 Con entrenamientos guardados, una barra de acciones permite crear e importar rutinas. El listado se puede filtrar por etiquetas. Cada tarjeta muestra el nombre, el autor, las etiquetas, el número de rondas y la duración total en `mm:ss`. Tocar la tarjeta abre el reproductor en `ready`. Los controles de edición y eliminación funcionan de forma independiente.
 

@@ -21,10 +21,14 @@ afterEach(() => {
 })
 
 describe('Intercambio de entrenamientos', () => {
-  it.each(['brio', 'txt'])('lee texto UTF-8 desde .%s y mantiene el contenido original', async ext => {
+  it.each(['brio', 'txt', 'brio.txt'])('lee texto UTF-8 desde .%s y mantiene el contenido original', async ext => {
     const raw = '# nota\r\nname: Día\r\n40s/20s Saltos'
-    const file = new File([raw], 'rutina.' + ext)
+    const file = new File([raw], 'rutina.' + ext, { type: 'text/plain' })
     expect(await importFile(file)).toMatchObject({ rawSource: raw, author: 'Anónimo', sourceFormat: 'brio' })
+  })
+
+  it('detecta JSON dentro de un archivo de texto por su contenido', async () => {
+    expect(await importFile(new File([JSON.stringify(workout)], 'rutina.txt'))).toEqual(workout)
   })
 
   it('solo descarga el contrato público y vuelve a importarlo sin pérdidas', async () => {

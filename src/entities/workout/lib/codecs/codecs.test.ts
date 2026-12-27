@@ -33,8 +33,14 @@ it('comprime pares de trabajo y descanso y mantiene el tiempo completo', () => {
   expect(result.routine.hiit).toHaveLength(6)
 })
 
-it('solo admite HTTPS como enlace de música en los dos formatos', () => {
-  for (const musicUrl of ['http://example.org', 'javascript:alert(0)', 'https://', 'https://a.org b']) {
+it.each(['https://example.org/a?b=1#c', 'http://example.org/lista'])('conserva %s en ambos formatos', musicUrl => {
+  for (const codec of [brioCodec, jsonCodec]) {
+    expect(codec.parse(codec.serialize({ ...data, musicUrl }))).toMatchObject({ ok: true, routine: { musicUrl } })
+  }
+})
+
+it('rechaza música sin URL HTTP o HTTPS absoluta en ambos formatos', () => {
+  for (const musicUrl of ['', '//example.org', 'javascript:alert(0)', 'data:text/plain,x', 'https://', 'https://a.org b']) {
     expect(parseRoutine(JSON.stringify({ ...data, musicUrl })).ok).toBe(false)
     expect(parseRoutine('name: Uno\nmusic: ' + musicUrl + '\n20s Plancha').ok).toBe(false)
   }

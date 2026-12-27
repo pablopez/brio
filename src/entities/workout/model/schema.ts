@@ -21,7 +21,18 @@ const intervalSchema = baseInterval.extend({
 export type Interval = z.infer<typeof intervalSchema>
 
 const nameMessage = 'El nombre debe tener entre 1 y 40 caracteres.'
-const musicMessage = 'Solo se permiten URLs HTTPS válidas.'
+const musicMessage = 'Usa una URL de música HTTP o HTTPS válida.'
+
+export function safeMusicUrl(input?: string): string | undefined {
+  const value = input?.trim()
+  if (!value || !/^https?:\/\/[^\s/\\?#][^\s\\]*$/i.test(value)) return
+  try {
+    if (new URL(value).hostname) return value
+  } catch {
+    return undefined
+  }
+}
+
 const tagsMessage = 'Las etiquetas deben ser una lista de textos.'
 const sequenceMessage = 'Añade al menos un intervalo.'
 
@@ -36,8 +47,7 @@ export const workoutSchema = z.object({
     .pipe(z.array(z.string(tagsMessage).trim()))
     .transform(tags => [...new Set(tags.filter(Boolean))]),
   author: z.string('Indica el autor.').trim().nullish().transform(value => value || 'Anónimo'),
-  musicUrl: z.string(musicMessage).trim().url(musicMessage)
-    .refine(value => /^https:\/\/[^\s/]+(?:[/?#][^\s]*)?$/.test(value), musicMessage).optional(),
+  musicUrl: z.string(musicMessage).trim().refine(value => !!safeMusicUrl(value), musicMessage).optional(),
   repeat: z.int(roundMessage).positive(roundMessage),
   // Comprobar el tamaño antes de validar cada objeto evita miles de errores anidados.
   hiit: intervalList.pipe(z.array(intervalSchema)),

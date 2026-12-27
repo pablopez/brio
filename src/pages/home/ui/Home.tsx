@@ -10,6 +10,7 @@ import { ImportDialog } from './ImportDialog'
 import './home.css'
 
 interface HomeProps {
+  importCode?: string
   workouts: StoredWorkout[]
   preferences: Preferences
   onStart: (workout: StoredWorkout) => void
@@ -18,9 +19,9 @@ interface HomeProps {
   onImport: (workout: Routine, source: 'remote' | 'imported') => Promise<void>
 }
 
-export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImport }: HomeProps) {
+export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImport, importCode }: HomeProps) {
   const { t } = useI18n()
-  const [dialog, setDialog] = useState<'settings' | 'import' | null>(null)
+  const [dialog, setDialog] = useState<'settings' | 'import' | 'link' | null>(importCode === undefined ? null : 'link')
   const close = () => setDialog(null)
   const empty = workouts.length === 0
   const actions = (
@@ -65,7 +66,8 @@ export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImpor
           <WorkoutList workouts={workouts} onStart={onStart} onEdit={onEdit} onDelete={onDelete} />
         </main>
       )}
-      {dialog === 'import' && <ImportDialog onClose={close} onImport={onImport} />}
+      {(dialog === 'import' || dialog === 'link') &&
+        <ImportDialog importCode={dialog === 'link' ? importCode : undefined} onClose={close} onImport={onImport} />}
       {dialog === 'settings' && <SessionMenu onClose={close} preferences={preferences} />}
     </div>
   )

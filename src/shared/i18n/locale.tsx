@@ -2,6 +2,19 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { localStore } from '@/shared/lib/storage'
 
 export type Locale = 'es' | 'en'
+export const tagLabels = {
+  cardio: { es: 'Cardio', en: 'Cardio' },
+  strength: { es: 'Fuerza', en: 'Strength' },
+  equipment: { es: 'Con material', en: 'With equipment' },
+  'no-equipment': { es: 'Sin material', en: 'No equipment' },
+  '15min': { es: '15 minutos', en: '15 minutes' },
+  '30min': { es: '30 minutos', en: '30 minutes' },
+  '45min': { es: '45 minutos', en: '45 minutes' },
+  outdoor: { es: 'Exterior', en: 'Outdoor' },
+  indoor: { es: 'Interior', en: 'Indoor' },
+} satisfies Record<string, Record<Locale, string>>
+export const musicLabel = { es: 'Abrir lista de música', en: 'Open music playlist' }
+
 type Translator = (es: string, en: string) => string
 const localeKey = 'brio:locale'
 

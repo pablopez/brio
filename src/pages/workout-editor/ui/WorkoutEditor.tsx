@@ -1,7 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, Minus, Plus, X } from 'lucide-react'
-import { durationSeconds, MAX_NAME_LENGTH, workoutSchema, type StoredWorkout, type WorkoutPayload } from '@/entities/workout'
-import { translateError, useI18n } from '@/shared/i18n'
+import {
+  durationSeconds, isPresetTag, MAX_NAME_LENGTH, normalizeTag, normalizeTags, presetTags, TagIcon, workoutSchema,
+  type StoredWorkout, type WorkoutPayload,
+} from '@/entities/workout'
+import { tagLabels, translateError, useI18n } from '@/shared/i18n'
 import { formatTime } from '@/shared/lib/format'
 import { exerciseName, IntervalRow, newInterval, type DraftInterval } from './IntervalRow'
 import './editor.css'
@@ -49,12 +52,17 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
   const saveLabel = workout ? t('Guardar cambios', 'Save changes') : t('Guardar entrenamiento', 'Save workout')
   const totalLabel = t('Duración total', 'Total duration')
 
+  const selectedTags = new Set(tags.map(normalizeTag))
+  const customTags = [...selectedTags].filter(tag => !isPresetTag(tag))
+
+  function addTags(values: string[]) {
+    return [...tags, ...normalizeTags(values).filter(tag => !selectedTags.has(tag))]
+  }
+
   function updateTags(input: string) {
     const values = input.split(',')
     setTagInput(values.pop() ?? '')
-    if (values.length) {
-      setTags([...new Set([...tags, ...values.map(value => value.trim()).filter(Boolean)])])
-    }
+    if (values.length) setTags(addTags(values))
   }
 
   function changeRounds(delta: number) {
@@ -85,7 +93,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
     event.preventDefault()
     if (saving) return
     const result = workoutSchema.safeParse({
-      name, author, tags: tagInput.trim() ? [...tags, tagInput] : tags, repeat, hiit,
+      name, author, tags: addTags([tagInput]), repeat, hiit,
       ...(music.trim() && { musicUrl: music.trim() }),
     })
     if (!result.success) {
@@ -168,8 +176,20 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
               <label htmlFor="we-tags" className="we-label">
                 {t('Etiquetas', 'Tags')} <span>{t('Opcional', 'Optional')}</span>
               </label>
+              <div className="we-presets" role="group" aria-label={t('Categorías', 'Categories')}>
+                {presetTags.map(tag => (
+                  <button type="button" key={tag} aria-pressed={selectedTags.has(tag)}
+                    aria-label={tagLabels[tag][locale]} title={tagLabels[tag][locale]}
+                    onClick={() => {
+                      setTags(selectedTags.has(tag) ? tags.filter(item => normalizeTag(item) !== tag) : [...tags, tag])
+                      setError(null)
+                    }}>
+                    <TagIcon tag={tag} />
+                  </button>
+                ))}
+              </div>
               <div className="we-tag-field">
-                {tags.map(tag => (
+                {customTags.map(tag => (
                   <button
                     type="button" key={tag} aria-label={t(`Quitar etiqueta ${tag}`, `Remove tag ${tag}`)}
                     onClick={() => { setTags(tags.filter(item => item !== tag)); setError(null) }}
@@ -179,9 +199,9 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
                 ))}
                 <input
                   id="we-tags" name="tags"
-                  placeholder={tags.length
+                  placeholder={customTags.length
                     ? t('Añadir etiqueta', 'Add tag')
-                    : t('Separa con comas. Ej. core, fuerza', 'Separate with commas, e.g. core, legs')}
+                    : t('Separa las etiquetas con comas', 'Separate tags with commas')}
                   value={tagInput}
                   onChange={event => updateTags(event.target.value)}
                   onKeyDown={event => {

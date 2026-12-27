@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Download, Pencil, Play, Repeat2, Timer, Trash2 } from 'lucide-react'
-import { durationSeconds, needsShorterNames, type StoredWorkout } from '@/entities/workout'
+import {
+  durationSeconds, needsShorterNames, normalizeTag, normalizeTags, TagIcon, WorkoutTags, type StoredWorkout,
+} from '@/entities/workout'
 import { ShareRoutineControl } from '@/features/share-routine'
 import { exportWorkout } from '@/features/workout-transfer'
 import { useI18n, translateError } from '@/shared/i18n'
@@ -19,9 +21,9 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
   const [filter, setFilter] = useState<string>()
   const [selected, setSelected] = useState<StoredWorkout>()
   const [error, setError] = useState('')
-  const tags = Array.from(new Set(workouts.flatMap(item => item.tags)))
+  const tags = normalizeTags(workouts.flatMap(item => item.tags))
   const current = filter && tags.includes(filter) ? filter : undefined
-  const filtered = current ? workouts.filter(item => item.tags.includes(current)) : workouts
+  const filtered = current ? workouts.filter(item => item.tags.some(tag => normalizeTag(tag) === current)) : workouts
   const close = () => { setSelected(undefined); setError('') }
 
   return (
@@ -30,8 +32,8 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
         <div className="mb-6 flex gap-2 overflow-x-auto py-1.5 px-1" role="group" aria-label={t('Filtrar por etiqueta', 'Filter by tag')}>
           {[undefined, ...tags].map(tag => (
             <button type="button" key={tag ?? ''} aria-pressed={current === tag} onClick={() => setFilter(tag)}
-              className="max-w-64 shrink-0 truncate rounded-full border border-line px-4 py-2 text-sm font-medium text-muted aria-pressed:border-accent/40 aria-pressed:bg-accent/10 aria-pressed:text-accent">
-              {tag ?? t('Todos', 'All')}
+              className="inline-flex min-h-11 max-w-64 shrink-0 items-center rounded-full border border-line px-4 py-2 text-sm font-medium text-muted aria-pressed:border-accent/40 aria-pressed:bg-accent/10 aria-pressed:text-accent">
+              {tag ? <TagIcon tag={tag} /> : t('Todos', 'All')}
             </button>
           ))}
         </div>
@@ -61,9 +63,7 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
                 {item.repeat} {item.repeat === 1 ? t('ronda', 'round') : t('rondas', 'rounds')}
               </span>
             </div>
-            <div className="mt-3 mb-5 flex flex-wrap gap-1.5 text-xs text-muted">
-              {item.tags.map(tag => <span className="max-w-full truncate rounded-md bg-white/5 px-2.5 py-1" key={tag}>{tag}</span>)}
-            </div>
+            <div className="mt-3 mb-5"><WorkoutTags tags={item.tags} /></div>
             <div className="mt-auto -mb-2 flex items-center justify-between text-muted">
               <button onClick={() => onEdit(item)} className="relative inline-flex h-10 items-center gap-2 pr-4 text-sm font-medium hover:text-paper" aria-label={t('Editar ', 'Edit ') + item.name} title={t('Editar entrenamiento', 'Edit workout')}>
                 <Pencil size={16} />

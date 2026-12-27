@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { LocalWorkoutRepository } from '@/entities/workout'
+import { encodeImportText, LocalWorkoutRepository } from '@/entities/workout'
 import { App } from './App'
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
@@ -13,7 +13,36 @@ beforeEach(() => {
   localStorage.clear()
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
-afterEach(() => { localStorage.clear() })
+afterEach(() => { localStorage.clear(); history.replaceState(null, '', '/') })
+
+it('limpia #import al arrancar y espera confirmación antes de guardar', async () => {
+  const raw = 'name: Mañana\n# Día 1\n30s Flexión'
+  history.replaceState(null, '', '/ruta?a=1#import=' + encodeImportText(raw))
+  const view = mount()
+  expect(location.pathname + location.search + location.hash).toBe('/ruta?a=1')
+  const dialog = within(await screen.findByRole('dialog'))
+  expect(dialog.getByLabelText('Texto de la rutina')).toHaveValue(raw)
+  expect(await repo.list()).toEqual([])
+  fireEvent.click(dialog.getByRole('button', { name: 'Importar' }))
+  await screen.findByText('Mañana')
+  expect(await repo.list()).toMatchObject([{ rawSource: raw, source: 'imported' }])
+  view.unmount()
+  mount()
+  await screen.findByText('Mañana')
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it.each(['', '%rotO', encodeImportText('name: Sin intervalos')])('rechaza un enlace inválido (%#)', async code => {
+  localStorage.setItem('brio:locale', 'en')
+  history.replaceState(null, '', '/#import=' + code)
+  mount()
+  expect(location.hash).toBe('')
+  expect(await screen.findByRole('alert')).toHaveTextContent('The workout link is invalid or incomplete.')
+  expect(await repo.list()).toEqual([])
+  click('Close')
+  click('Import')
+  expect(screen.getByText('Choose file')).toBeVisible()
+})
 
 it('permite corregir el texto pegado, guardar y abrir el panel para compartir', async () => {
   mount()
@@ -34,8 +63,27 @@ it('permite corregir el texto pegado, guardar y abrir el panel para compartir', 
   await screen.findByText('02:30')
   expect(screen.getByText('Anónimo')).toBeVisible()
   click('Compartir Circuito')
-  expect(screen.getByRole('link', { name: 'WhatsApp' })).toBeVisible()
+  expect(screen.getByText('Compartir archivo')).toBeVisible()
+  expect(screen.getByText('Copiar enlace')).toBeVisible()
   expect(screen.getByText('Descargar archivo (.brio)')).toBeVisible()
+})
+
+it('filtra juntas las rutinas con una etiqueta y su alias', async () => {
+  for (const [id, tag] of ['Fuerza', 'strength', 'Otro'].entries()) {
+    await repo.save({
+      id: String(id), name: 'Clase ' + id, author: 'Ana', tags: [tag], repeat: 1,
+      source: 'local', schemaVersion: 1, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      hiit: [{ duration: 30, exercise: 'Salto', type: 'work' }],
+    })
+  }
+  mount()
+  await screen.findByText('Clase 2')
+  click('Fuerza')
+  expect(screen.getByText('Clase 0')).toBeVisible()
+  expect(screen.getByText('Clase 1')).toBeVisible()
+  expect(screen.queryByText('Clase 2')).toBeNull()
+  click('Todos')
+  expect(screen.getByText('Clase 2')).toBeVisible()
 })
 
 it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del usuario', async () => {

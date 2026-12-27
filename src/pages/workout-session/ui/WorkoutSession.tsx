@@ -16,7 +16,8 @@ interface Props {
 
 export function WorkoutSession({ workout, preferences, onEdit, onExit }: Props) {
   const [menu, setMenu] = useState(false)
-  const player = useWorkoutPlayer(workout)
+  // El enlace externo se valida en la vista y no interviene en la secuencia.
+  const player = useWorkoutPlayer({ ...workout, musicUrl: undefined })
   const warning = useWakeLock(player.status === 'running' && preferences.keepAwake)
   return (
     <main>

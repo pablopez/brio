@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { durationSeconds, parseRoutine, type Routine } from '@/entities/workout'
 import { buildSharePayload } from './buildSharePayload'
 
@@ -12,11 +12,6 @@ it('codifica el resumen y el bloque literal sin perder acentos, signos ni saltos
   const payload = buildSharePayload(routine)
   expect(payload.filename).toBe('gluteos-core-2.brio')
   expect(payload.subject).toBe('¡Glúteos & Core? #2 · 04:00 · rápido, a&b')
-  expect(payload.whatsappUrl).toContain('%26')
-  expect(payload.whatsappUrl).toContain('%3F')
-  expect(payload.whatsappUrl).toContain('%23')
-  expect(payload.whatsappUrl).toContain('%C3%BA')
-  expect(new URL(payload.whatsappUrl).searchParams.get('text')).toBe(payload.message)
   expect(payload.message).toContain('music: ' + routine.musicUrl)
   const email = new URL(payload.mailtoUrl)
   expect(email.searchParams.get('subject')).toBe(payload.subject)
@@ -34,10 +29,24 @@ it('normaliza CRLF una vez y mide límites sobre la URI codificada', () => {
   expect(original.text).toBe(rawSource)
   expect(original.mailtoUrl).not.toContain('%0D%0D')
   const normal = buildSharePayload(routine)
-  const edge = buildSharePayload(routine, { mailto: normal.mailtoUrl.length, whatsapp: normal.whatsappUrl.length })
-  expect(edge.mailtoTooLong || edge.whatsappTooLong).toBe(false)
+  const edge = buildSharePayload(routine, { mailto: normal.mailtoUrl.length })
+  expect(edge.mailtoTooLong).toBe(false)
   const large = buildSharePayload({ ...routine, author: 'ó'.repeat(1000) })
-  expect(large.mailtoTooLong && large.whatsappTooLong).toBe(true)
+  expect(large.mailtoTooLong).toBe(true)
   expect(large.text).toContain('ó'.repeat(1000))
-  expect(buildSharePayload({ ...routine, name: '?!' }).filename).toBe('entrenamiento.brio')
+  expect(buildSharePayload({ ...routine, name: '?!' }).filename).toBe('rutina.brio')
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+it.each([[true, 'gluteos-core-2.brio'], [false, 'gluteos-core-2.brio.txt']] as const)(
+  'prepara el adjunto según canShare=%s', (supported, name) => {
+    const canShare = vi.fn(() => supported)
+    vi.stubGlobal('navigator', { canShare })
+    const { file, text } = buildSharePayload(routine)
+    expect(canShare).toHaveBeenCalledWith({ files: [expect.objectContaining({ name: 'gluteos-core-2.brio' })] })
+    expect(file).toBeInstanceOf(File)
+    expect(file.name).toBe(name)
+    expect(file.type).toBe('text/plain')
+    expect(file.size).toBe(new TextEncoder().encode(text).length)
 })

@@ -1,7 +1,7 @@
-import { ArrowLeft, Check, Menu, Play, RotateCcw } from 'lucide-react'
-import { durationSeconds, type WorkoutPayload } from '@/entities/workout'
+import { ArrowLeft, Check, Menu, Music, Play, RotateCcw } from 'lucide-react'
+import { durationSeconds, safeMusicUrl, type WorkoutPayload } from '@/entities/workout'
 import type { useWorkoutPlayer } from '@/features/workout-player'
-import { useI18n, translateError } from '@/shared/i18n'
+import { musicLabel, useI18n, translateError } from '@/shared/i18n'
 import { PhaseIcon } from '@/shared/ui'
 import { formatTime } from '@/shared/lib/format'
 import './stage.css'
@@ -23,6 +23,7 @@ export function WorkoutStage({ player, workout, onExit, onMenu, warning }: Stage
   const description = formatTime(durationSeconds(workout)) + '  ·  ' + workout.repeat + ' ' + rounds
   const phase = current.type === 'work' ? t('Trabajo', 'Work') : t('Descanso', 'Rest')
   const home = t('Volver a Inicio', 'Back to home')
+  const music = status === 'ready' && safeMusicUrl(workout.musicUrl)
 
   return (
     <div className="stage" ref={stageRef} data-status={status}>
@@ -34,9 +35,17 @@ export function WorkoutStage({ player, workout, onExit, onMenu, warning }: Stage
             <h1 className="display">{workout.name}</h1>
             <p>{description}</p>
           </div>
-          <button className="stage-start" onClick={start} aria-label={t('Iniciar', 'Start')}>
-            <Play fill="currentColor" strokeWidth={1} aria-hidden="true" />
-          </button>
+          <div className="stage-controls">
+            <button className="stage-start" onClick={start} aria-label={t('Iniciar', 'Start')}>
+              <Play fill="currentColor" strokeWidth={1} aria-hidden="true" />
+            </button>
+            {music && (
+              <a className="stage-music" href={music} target="_blank" rel="noopener noreferrer"
+                aria-label={musicLabel[locale]} title={musicLabel[locale]} onClick={event => event.stopPropagation()}>
+                <Music size={24} aria-hidden="true" />
+              </a>
+            )}
+          </div>
           <span className="stage-hint">{t('Toca para empezar', 'Tap to start')}</span>
         </>
       ) : status === 'finished' ? (

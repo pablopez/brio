@@ -41,7 +41,7 @@ describe('WorkoutEditor', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Intervalo 1. El ejercicio admite hasta 40 caracteres.')
     fireEvent.change(exercise, { target: { value: name } })
     const music = screen.getByLabelText(/^Enlace de música/)
-    fireEvent.change(music, { target: { value: 'http://example.org' } })
+    fireEvent.change(music, { target: { value: 'ftp://example.org' } })
     await click('Guardar entrenamiento')
     expect(screen.getByRole('alert')).toHaveTextContent('HTTPS')
     fireEvent.change(music, { target: { value: 'https://example.org/#a' } })
@@ -64,7 +64,7 @@ describe('WorkoutEditor', () => {
       name: 'Tabata Core 4m',
       author: 'Pablo',
       repeat: 4,
-      tags: ['hiit', 'core', 'sin-material'],
+      tags: ['hiit', 'core', 'no-equipment'],
       hiit: [
         { type: 'work', exercise: 'Plancha frontal', duration: 40 },
         { type: 'rest', exercise: 'Descanso', duration: 20 },
@@ -96,6 +96,19 @@ describe('WorkoutEditor', () => {
     })
     expect(workout.repeat).toBe(2)
     expect(workout.hiit[1].exercise).toBe('Descanso')
+  })
+
+  it('activa y desactiva alias sin perder las etiquetas personalizadas ni la música', async () => {
+    const musicUrl = 'http://example.org/lista'
+    const { click, onSave } = openEditor({ ...workout, musicUrl, tags: ['Mi clase', 'FUERZA', 'sin-material'] })
+    expect(screen.getByRole('button', { name: 'Fuerza', pressed: true })).toBeVisible()
+    await click('Fuerza')
+    await click('Exterior')
+    await click('30 minutos')
+    await click('Guardar cambios')
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({
+      musicUrl, tags: ['Mi clase', 'sin-material', 'outdoor', '30min'],
+    }))
   })
 
   it('identifica y enfoca el primer campo inválido y no guarda datos parciales', async () => {

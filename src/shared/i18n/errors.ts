@@ -17,7 +17,7 @@ const english = new Map([
   ['Los datos del entrenamiento no son válidos.', 'The workout data is invalid.'],
   ['El nombre debe tener entre 1 y 40 caracteres.', 'The name must be between 1 and 40 characters.'],
   ['El ejercicio admite hasta 40 caracteres.', 'Exercise names can have up to 40 characters.'],
-  ['Solo se permiten URLs HTTPS válidas.', 'Only valid HTTPS URLs are allowed.'],
+  ['Usa una URL de música HTTP o HTTPS válida.', 'Enter a valid HTTP or HTTPS music URL.'],
   ['El bloque @repeat está vacío.', 'The @repeat block is empty.'],
   ['No hay un bloque @repeat abierto.', 'There is no open @repeat block.'],
   ['La repetición debe ser un entero positivo.', 'The repeat count must be a positive whole number.'],
@@ -39,6 +39,7 @@ const english = new Map([
   ['El tipo debe ser «work» o «rest».', 'The type must be “work” or “rest”.'],
 
   // Archivos y descargas
+  ['El enlace de entrenamiento no es válido o está incompleto.', 'The workout link is invalid or incomplete.'],
   ['El JSON debe contener un entrenamiento.', 'The JSON must contain a workout.'],
   ['El JSON del entrenamiento supera el límite de 1 MiB.', 'The workout JSON exceeds the 1 MiB limit.'],
   ['El archivo supera el límite de 1 MiB.', 'The file exceeds the 1 MiB limit.'],

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import type { StoredWorkout, Routine, WorkoutRepository } from '@/entities/workout'
 import { deleteWorkout, saveWorkout } from '@/features/workout-crud'
 import { useScreenPreference } from '@/features/always-on-display'
@@ -10,7 +10,7 @@ import { I18nProvider, translateError, useI18n } from '@/shared/i18n'
 import { usePwa } from './pwa/usePwa'
 
 type View =
-  | { page: 'home' }
+  | { page: 'home'; importCode?: string }
   | { page: 'editor'; workout?: StoredWorkout }
   | { page: 'session'; workout: StoredWorkout; editing?: boolean }
   | { page: 'saved'; workout: StoredWorkout }
@@ -24,7 +24,14 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
   const [workouts, setWorkouts] = useState<StoredWorkout[]>()
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
-  const [view, setView] = useState<View>({ page: 'home' })
+  const [view, setView] = useState<View>(() => {
+    const { hash } = window.location
+    return { page: 'home', importCode: hash.startsWith('#import=') ? hash.slice('#import='.length) : undefined }
+  })
+  useLayoutEffect(() => {
+    const { hash, pathname, search } = window.location
+    if (hash.startsWith('#import=')) window.history.replaceState(null, '', pathname + search)
+  }, [])
   const [keepAwake, onKeepAwake] = useScreenPreference()
   const preferences = { keepAwake, onKeepAwake, ...usePwa() }
   const goHome = () => setView({ page: 'home' })
@@ -61,7 +68,7 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
   )
 
   if (view.page === 'home') return (
-    <Home workouts={workouts ?? []} preferences={preferences} onStart={start}
+    <Home workouts={workouts ?? []} preferences={preferences} onStart={start} importCode={view.importCode}
       onEdit={workout => setView({ page: 'editor', workout })}
       onDelete={async workout => {
         await deleteWorkout(repository, workout.id)
