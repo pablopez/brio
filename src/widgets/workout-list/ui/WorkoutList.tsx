@@ -64,9 +64,9 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
             <div className="mt-3 mb-5 flex flex-wrap gap-1.5 text-xs text-muted">
               {item.tags.map(tag => <span className="max-w-full truncate rounded-md bg-white/5 px-2.5 py-1" key={tag}>{tag}</span>)}
             </div>
-            <div className="mt-auto -mb-2 flex items-center justify-between border-t border-line pt-3 text-muted">
-              <button onClick={() => onEdit(item)} className="relative inline-flex h-10 items-center gap-2 pr-4 text-sm font-medium hover:text-paper">
-                <Pencil size={16} />{t('Editar', 'Edit')}
+            <div className="mt-auto -mb-2 flex items-center justify-between text-muted">
+              <button onClick={() => onEdit(item)} className="relative inline-flex h-10 items-center gap-2 pr-4 text-sm font-medium hover:text-paper" aria-label={t('Editar ', 'Edit ') + item.name} title={t('Editar entrenamiento', 'Edit workout')}>
+                <Pencil size={16} />
               </button>
               <div className="relative -mr-2 flex">
                 {!needsShorterNames(item) && <ShareRoutineControl routine={item} />}
