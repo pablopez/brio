@@ -17,7 +17,7 @@ jobs:
       - name: Instalar pnpm
         uses: pnpm/action-setup@v3
         with:
-          version: 9
+          version: 11.25.0
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
