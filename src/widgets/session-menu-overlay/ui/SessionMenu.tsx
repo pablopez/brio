@@ -54,11 +54,7 @@ export function SessionMenu({ preferences, session, onClose, children }: Props) 
   return (
     <Dialog title={session ? t('Sesión en pausa', 'Workout paused') : t('Menú', 'Menu')} onClose={onClose}>
       {children}
-      {session && <button className="btn btn-primary mb-3 w-full" onClick={session.onResume}><Play size={18} fill="currentColor" /> {t('Reanudar', 'Resume')}</button>}
-      {session && <>
-        <button className="menu-row" onClick={session.onEdit}><Pencil size={20} /> {t('Editar entrenamiento', 'Edit workout')}</button>
-        <button className="menu-row" onClick={session.onExport}><Download size={20} /> {t('Exportar JSON', 'Export JSON')}</button>
-      </>}
+      {session && <button className="btn btn-primary mb-3 w-full" onClick={session.onResume}><Play size={18} fill="currentColor" /> {t('Reanudar', 'Resume')}</button>}      
       <label className="menu-row">
         <Globe size={20} />{t('Idioma', 'Language')}
         <select value={locale} aria-label={t('Idioma', 'Language')}

@@ -93,7 +93,7 @@
   .icon-btn { width: 42px; height: 42px; flex: none; border-radius: 50%; color: inherit }
   .btn-danger { background: var(--color-error); color: #271412 }
   @media (hover: hover) {
-    .btn-primary:hover { background: #d3ff72 }
+    .btn-primary:hover { background: var(--color-accent); color: var(--color-base) }
     .btn-secondary:hover { border-color: #595c58; background: #242624 }
     .icon-btn:hover { }
     .btn-danger:hover { background: #ffb8af }
