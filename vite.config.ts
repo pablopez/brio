@@ -1,3 +1,4 @@
+import { BRAND_NAME } from './src/shared/config/brand'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -9,6 +10,7 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   define: { __BRIO_VERSION__: JSON.stringify(version) },
   plugins: [
+    { name: 'brand-name', transformIndexHtml: html => html.replaceAll('{{BRAND_NAME}}', BRAND_NAME) },
     react(),
     tailwindcss(),
     VitePWA({
@@ -23,8 +25,8 @@ export default defineConfig({
         clientsClaim: true,
       },
       manifest: {
-        name: 'Brio · Entrenamientos HIIT',
-        short_name: 'Brio',
+        name: `${BRAND_NAME} · Entrenamientos HIIT`,
+        short_name: BRAND_NAME,
         description: 'Crea y practica entrenamientos por intervalos sin conexión.',
         lang: 'es',
         start_url: './',

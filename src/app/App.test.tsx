@@ -129,9 +129,9 @@ it('permite corregir el texto pegado, guardar y abrir el panel para compartir', 
   await screen.findByText('02:30')
   expect(screen.getByText('Anónimo')).toBeVisible()
   click('Compartir Circuito')
-  expect(screen.getByText('Compartir archivo')).toBeVisible()
-  expect(screen.getByText('Copiar enlace')).toBeVisible()
-  expect(screen.getByText('Descargar archivo (.brio)')).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Compartir por WhatsApp' })).toBeVisible()
+  expect(screen.getByRole('link', { name: 'Compartir por Telegram' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Descargar entrenamiento' })).toBeVisible()
 })
 
 it('abre la música desde la tarjeta y reserva las acciones de biblioteca para el menú', async () => {

@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '@/shared/config'
 import { MAX_WORKOUT_BYTES, parseRoutine, parseWorkout, type ParseError, type Routine } from '@/entities/workout'
 import type { Locale } from '@/shared/i18n'
 
@@ -117,7 +118,7 @@ export class UrlJsonSource implements WorkoutSource {
     } catch (error) {
       if (this.signal?.aborted) throw new DOMException('Descarga cancelada.', 'AbortError')
       if (error instanceof TypeError) {
-        throw new Error('No se pudo descargar el archivo. Comprueba la conexión y que el servidor permita la descarga desde Brio.')
+        throw new Error(`No se pudo descargar el archivo. Comprueba la conexión y que el servidor permita la descarga desde ${BRAND_NAME}.`)
       }
       throw error
     }

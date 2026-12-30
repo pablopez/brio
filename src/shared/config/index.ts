@@ -1,3 +1,4 @@
+export { BRAND_NAME } from './brand'
 export type Orientation = 'auto' | 'landscape' | 'portrait'
 
 export type Preferences = {

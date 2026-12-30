@@ -1,9 +1,10 @@
+import { BRAND_NAME } from '../config/brand'
 const english = new Map([
   // Biblioteca y almacenamiento
   ['No hay espacio suficiente en el navegador. Libera espacio y vuelve a intentarlo.',
     'Your browser is out of storage space. Free up some space and try again.'],
   ['No se puede acceder a los datos locales. Revisa los permisos del navegador.',
-    'Brio can’t access local data. Check your browser permissions.'],
+    `${BRAND_NAME} can’t access local data. Check your browser permissions.`],
   ['Un entrenamiento guardado contiene JSON dañado. Se ha conservado el original.',
     'A saved workout contains corrupted JSON. The original has been preserved.'],
   ['No se reconoce el formato de un entrenamiento guardado. Se ha conservado el original.',
@@ -52,8 +53,8 @@ const english = new Map([
   ['Usa un enlace HTTP o HTTPS sin usuario ni contraseña.', 'Use an HTTP or HTTPS link without a username or password.'],
   ['El servidor no ha devuelto ningún archivo.', 'The server didn’t return a file.'],
   ['Descarga cancelada.', 'Download canceled.'],
-  ['No se pudo descargar el archivo. Comprueba la conexión y que el servidor permita la descarga desde Brio.',
-    'Couldn’t download the file. Check your connection and make sure the server allows downloads from Brio.'],
+  [`No se pudo descargar el archivo. Comprueba la conexión y que el servidor permita la descarga desde ${BRAND_NAME}.`,
+    `Couldn’t download the file. Check your connection and make sure the server allows downloads from ${BRAND_NAME}.`],
 
   // Pantalla encendida
   ['Este navegador no permite mantener la pantalla encendida.', 'This browser can’t keep the screen on.'],

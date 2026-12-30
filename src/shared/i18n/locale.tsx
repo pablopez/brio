@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../config/brand'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { localStore } from '@/shared/lib/storage'
 
@@ -44,10 +45,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const t = messages[locale]
   useEffect(() => {
     document.documentElement.lang = locale
-    document.title = t('Brio · Entrenamientos HIIT', 'Brio · HIIT workouts')
+    document.title = t(`${BRAND_NAME} · Entrenamientos HIIT`, `${BRAND_NAME} · HIIT workouts`)
     document.querySelector('meta[name="description"]')?.setAttribute('content', t(
-      'Crea, guarda y practica tus entrenamientos por intervalos con Brio, incluso sin conexión.',
-      'Create, save and run your interval workouts with Brio, even offline.',
+      `Crea, guarda y practica tus entrenamientos por intervalos con ${BRAND_NAME}, incluso sin conexión.`,
+      `Create, save and run your interval workouts with ${BRAND_NAME}, even offline.`,
     ))
   }, [locale, t])
 

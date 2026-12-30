@@ -57,7 +57,7 @@ Cada directiva y el final del archivo cierran el bloque previo. Las repeticiones
 
 ## Compartir y conservar una copia
 
-Desde **Compartir** puedes revisar la rutina, copiar el texto o descargar el archivo. Para enviarlo por WhatsApp pulsa **Compartir archivo** y elige WhatsApp en el menú del dispositivo. Si el navegador no puede compartirlo, adjunta la descarga manualmente. Brio acepta tanto `.brio` como `.brio.txt`.
+En **Compartir**, los cinco iconos permiten abrir WhatsApp, Telegram o el correo con el texto de la rutina, copiar ese mismo texto o descargarlo como archivo `.brio`. Elige el destinatario y confirma el envío en la aplicación correspondiente. Si la aplicación recorta un mensaje largo, copia el texto o adjunta el archivo descargado.
 
 También puedes pulsar **Copiar enlace**. Quien lo abra verá el texto de la rutina y podrá revisarlo antes de pulsar **Importar**. El enlace contiene la rutina completa, incluidos sus comentarios. Si la aplicación de mensajería corta un enlace largo, comparte el archivo.
 

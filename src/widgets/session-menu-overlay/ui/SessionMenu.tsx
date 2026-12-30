@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { ChevronRight, Download, Globe, Info, Linkedin, LogOut, Pencil, Play, Smartphone, MonitorUp, RefreshCw, RotateCw } from 'lucide-react'
-import { appVersion, type Preferences } from '@/shared/config'
+import { ChevronRight, Globe, Info, Linkedin, LogOut, Pencil, Play, Smartphone, MonitorUp, RefreshCw, RotateCw } from 'lucide-react'
+import { appVersion, BRAND_NAME, type Preferences } from '@/shared/config'
 import { useI18n } from '@/shared/i18n'
 import { Dialog } from '@/shared/ui'
 
@@ -31,14 +31,14 @@ export function SessionMenu({ preferences, session, onClose, children }: Props) 
     </Dialog>
   )
   if (panel === 'about') return (
-    <Dialog title={t('Sobre Brio', 'About Brio')} onClose={back}>
+    <Dialog title={t(`Sobre ${BRAND_NAME}`, `About ${BRAND_NAME}`)} onClose={back}>
       <p className="text-sm min-[360px]:text-[15px] min-[360px]:leading-relaxed">{t('Un temporizador de intervalos para crear y practicar rutinas HIIT. Tus entrenamientos se guardan en este navegador.', 'An interval timer to create and run HIIT workouts. Your workouts are stored in this browser.')}</p>
       <dl className="my-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm text-muted min-[360px]:my-6 min-[360px]:gap-y-3 [&>dd]:text-right [&>dd]:text-paper">
         <dt>{t('Licencia', 'License')}</dt><dd>MIT</dd>
         <dt>{t('Modo de uso', 'Mode')}</dt><dd>{installed ? t('Aplicación instalada', 'Installed app') : t('Navegador', 'Browser')}</dd>
         <dt>{t('Sin conexión', 'Offline access')}</dt><dd>{offlineReady ? t('Disponible', 'Available') : t('Caché no disponible', 'Not cached')}</dd>
       </dl>
-      {!installed && !install && <p className="mb-3 text-sm text-muted min-[360px]:mb-5">{t('Si tu navegador lo admite, usa su menú para añadir Brio a la pantalla de inicio.', 'If supported, use your browser menu to add Brio to your home screen.')}</p>}
+      {!installed && !install && <p className="mb-3 text-sm text-muted min-[360px]:mb-5">{t(`Si tu navegador lo admite, usa su menú para añadir ${BRAND_NAME} a la pantalla de inicio.`, `If supported, use your browser menu to add ${BRAND_NAME} to your home screen.`)}</p>}
       <div className="mb-2 flex flex-col items-center border-t border-line pt-2 text-center text-sm text-muted min-[360px]:mb-4 min-[360px]:pt-4">
         <span>{t('Desarrollado por', 'Developed by')}</span>
         <a href="https://www.linkedin.com/in/pablo-lopez-jimenez/" target="_blank" rel="noopener noreferrer"
@@ -55,6 +55,9 @@ export function SessionMenu({ preferences, session, onClose, children }: Props) 
     <Dialog title={session ? t('Sesión en pausa', 'Workout paused') : t('Menú', 'Menu')} onClose={onClose}>
       {children}
       {session && <button className="btn btn-primary mb-3 w-full" onClick={session.onResume}><Play size={18} fill="currentColor" /> {t('Reanudar', 'Resume')}</button>}      
+      {session && <button className="menu-row" onClick={session.onEdit}>
+        <Pencil size={20} />{t('Editar entrenamiento', 'Edit workout')}
+      </button>}
       <label className="menu-row">
         <Globe size={20} />{t('Idioma', 'Language')}
         <select value={locale} aria-label={t('Idioma', 'Language')}
@@ -83,8 +86,8 @@ export function SessionMenu({ preferences, session, onClose, children }: Props) 
           <span className={'size-4 rounded-full transition-transform ' + (keepAwake ? 'translate-x-[18px] bg-base' : 'bg-paper')} />
         </span>
       </button>
-      {!session && install && <button className="menu-row" onClick={install}><MonitorUp size={20} />{t('Instalar Brio', 'Install Brio')}</button>}
-      {!session && update && <button className="menu-row text-accent" onClick={() => update()}><RefreshCw size={20} />{t('Actualizar Brio', 'Update Brio')}</button>}
+      {!session && install && <button className="menu-row" onClick={install}><MonitorUp size={20} />{t(`Instalar ${BRAND_NAME}`, `Install ${BRAND_NAME}`)}</button>}
+      {!session && update && <button className="menu-row text-accent" onClick={() => update()}><RefreshCw size={20} />{t(`Actualizar ${BRAND_NAME}`, `Update ${BRAND_NAME}`)}</button>}
       <button className="menu-row" onClick={() => setPanel('about')}><Info size={20} /> {t('Sobre la app', 'About the app')} <ChevronRight className="ml-auto" size={18} /></button>
       {session && <button className="menu-row text-error" onClick={() => setPanel('exit')}><LogOut size={20} /> {t('Salir del entrenamiento', 'Exit workout')}</button>}
     </Dialog>
