@@ -31,6 +31,22 @@ function openEditor(existing?: StoredWorkout) {
 }
 
 describe('WorkoutEditor', () => {
+  it('propone un nombre y permite vaciar y reconstruir la lista', async () => {
+    const { click, total } = openEditor()
+    const name = screen.getByLabelText(/^Nombre/)
+    expect(name).toHaveValue('Nuevo entrenamiento')
+    fireEvent.change(name, { target: { value: 'Sprint' } })
+    await click('Reiniciar')
+    expect(name).toHaveValue('Sprint')
+    expect(total).toHaveTextContent('00:00')
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+    const save = screen.getByRole('button', { name: 'Guardar entrenamiento' })
+    expect(save).toBeDisabled()
+    await click('Añadir intervalo')
+    expect(save).toBeEnabled()
+    expect(screen.getByLabelText('Ejercicio del intervalo 1')).toBeVisible()
+  })
+
   it('valida ambos límites, la música HTTPS y el autor en blanco', async () => {
     const { click, onSave } = openEditor()
     const name = 'x'.repeat(40)

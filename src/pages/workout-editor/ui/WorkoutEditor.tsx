@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, Check, Minus, Plus, X } from 'lucide-react'
+import { ArrowLeft, Check, Minus, Plus, RotateCcw, X } from 'lucide-react'
 import {
   durationSeconds, isPresetTag, MAX_NAME_LENGTH, normalizeTag, presetTags, TagIcon, workoutSchema,
   type StoredWorkout, type WorkoutPayload,
@@ -27,7 +27,7 @@ function initialIntervals(workout?: StoredWorkout) {
 
 export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps) {
   const { locale, t } = useI18n()
-  const [name, setName] = useState(workout?.name ?? '')
+  const [name, setName] = useState(workout?.name ?? t('Nuevo entrenamiento', 'New workout'))
   const [author, setAuthor] = useState(workout?.author ?? '')
   const [music, setMusic] = useState(workout?.musicUrl ?? '')
   const [tags, setTags] = useState(workout?.tags ?? [])
@@ -118,6 +118,12 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
         <h1 className="display">
           {workout ? t('Editar entrenamiento', 'Edit workout') : t('Nuevo entrenamiento', 'New workout')}
         </h1>
+        <div className="we-total">
+          <span>{totalLabel}</span>
+          <output className="display" aria-label={totalLabel}>
+            {validTotal ? formatTime(total) : '--:--'}
+          </output>
+        </div>
       </header>
 
       <form noValidate onSubmit={submit} onChange={() => setError(null)}>
@@ -197,7 +203,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
             <h2 className="display">{t('Intervalos', 'Intervals')}</h2>
             <span>{validRound ? formatTime(roundDuration) : '--:--'} {t('por ronda', 'per round')}</span>
           </div>
-          <div className="we-timeline" aria-hidden="true" style={{ columnGap: `min(4px, ${15 / rows.length}%)` }}>
+          <div className="we-timeline" aria-hidden="true" style={{ columnGap: `min(4px, ${15 / Math.max(1, rows.length)}%)` }}>
             {rows.map(row => (
               <span key={row.id} data-type={row.type} style={{ flexGrow: validRound ? Number(row.duration) : 1 }} />
             ))}
@@ -222,21 +228,14 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
         <footer className="we-footer">
           {error && <p role="alert" className="we-invalid">{translateError(error.message, locale)}</p>}
           <div className="we-summary">
-            <div>
-              <span>{totalLabel}</span>
-              <output className="display" aria-label={totalLabel}>
-                {validTotal ? formatTime(total) : '--:--'}
-              </output>
-            </div>
-            <button type="submit" className="btn btn-primary" disabled={saving}
+            <button type="button" className="btn we-reset" disabled={saving || !rows.length}
+              onClick={() => changeRows([])} title={t('Borrar todos los intervalos', 'Clear all intervals')}>
+              <RotateCcw size={18} /> {t('Reiniciar', 'Reset')}
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={saving || !rows.length}
               aria-label={saveLabel}>
               <Check size={19} />
-              {saving ? t('Guardando…', 'Saving…') : (
-                <>
-                  <span className="we-full-label">{saveLabel}</span>
-                  <span className="we-short-label">{t('Guardar', 'Save')}</span>
-                </>
-              )}
+              {saving ? t('Guardando…', 'Saving…') : saveLabel}
             </button>
           </div>
         </footer>

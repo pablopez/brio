@@ -68,7 +68,7 @@ export function IntervalRow({
           aria-invalid={invalidField === `${path}.exercise` || length > MAX_NAME_LENGTH}
           value={exerciseName(interval, labels.rest)}
           onChange={event => onChange({ ...interval, exercise: event.target.value })}
-          placeholder={interval.type === 'work' ? t('Ej. Sentadillas', 'e.g. Squats') : t('Ej. Caminar', 'e.g. Walking')}
+          placeholder={interval.type === 'work' ? t('Ejercicio Sin Nombre', 'No Name Exercise') : t('Ej. Caminar', 'e.g. Walking')}
           required
         />
         {length >= MAX_NAME_LENGTH - 5 && <span className={'text-xs tabular-nums ' + (length > MAX_NAME_LENGTH ? 'text-error' : 'text-muted')}>

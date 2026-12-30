@@ -229,6 +229,8 @@ it('recuerda el idioma y cambia el pictograma sin traducir los ejercicios del us
   expect(screen.getByRole('button', { name: 'Work, interval 1' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('button', { name: 'Rest, interval 2' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByLabelText('Exercise for interval 2')).toHaveValue('Rest')
+  expect(screen.getByLabelText(/^Name/)).toHaveValue('New workout')
+  input(/^Name/, '')
   click('Save workout')
   expect(screen.getByRole('alert')).toHaveTextContent('The name must be between 1 and 40 characters.')
   input(/^Name/, 'Rutina')
