@@ -45,7 +45,7 @@ export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImpor
     <div className="home">
       <header className="home-top">
         <Brand />
-        <button className="icon-btn color-accent relative" aria-label={t('Menú', 'Menu')}
+        <button className="icon-btn relative" aria-label={t('menu')}
           aria-haspopup="dialog" aria-expanded={dialog === 'menu'} disabled={loading} onClick={() => setDialog('menu')}>
           <Menu size={24} aria-hidden="true" />
           {preferences.update && <span className="absolute top-0 right-0 size-2.5 rounded-full bg-accent" />}
@@ -59,7 +59,7 @@ export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImpor
           </picture>
           <button type="button" className="display welcome-start" onClick={getStarted} disabled={loading} aria-busy={loading}>
             {loading && <LoaderCircle className="animate-spin" size={26} aria-hidden="true" />}
-            {t('¡VAMOS!', 'GO!')}
+            {t('go')}
           </button>
           {loadError && <p className="notice mt-4 max-w-xs" role="alert">{translateError(loadError, locale)}</p>}
         </main>
@@ -72,11 +72,11 @@ export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImpor
         <ImportDialog importCode={dialog === 'link' ? importCode : undefined} onClose={close} onImport={onImport} />}
       {dialog === 'menu' && (
         <SessionMenu onClose={close} preferences={preferences}>
-          <button className="menu-row text-accent" onClick={() => onEdit()}>
-            <Plus size={21} />{t('Nuevo entrenamiento', 'New workout')}
+          <button className="menu-row" onClick={() => onEdit()}>
+            <Plus size={21} />{t('newWorkout')}
           </button>
           <button className="menu-row" onClick={() => setDialog('import')}>
-            <Upload size={20} />{t('Importar', 'Import')}
+            <Upload size={20} />{t('import')}
           </button>
         </SessionMenu>
       )}

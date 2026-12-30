@@ -63,8 +63,8 @@ export function ImportDialog({ onClose, onImport, importCode }: {
     field.setSelectionRange(start, end === -1 ? raw.length : end)
   }
 
-  const labels = { file: t('Archivo', 'File'), paste: t('Pegar texto', 'Paste text'), url: 'URL' }
-  const action = t('Importar entrenamiento', 'Import workout')
+  const labels = { file: t('file'), paste: t('paste'), url: 'URL' }
+  const action = t('importWorkout')
   return (
     <Dialog title={action} onClose={onClose}>
       <div className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-base p-1">
@@ -78,14 +78,14 @@ export function ImportDialog({ onClose, onImport, importCode }: {
       {method === 'file' ? (
         <>
           <input hidden type="file" accept=".brio,.txt,.json,text/plain,application/json" ref={inputRef}
-            aria-label={t('Archivo de entrenamiento', 'Workout file')}
+            aria-label={t('workoutFile')}
             onChange={event => {
               const file = event.target.files?.[0]
               event.target.value = ''
               if (file) void load(file)
             }} />
           <button disabled={busy} className="btn btn-primary w-full" onClick={() => inputRef.current?.click()}>
-            <FileUp size={20} />{t('Elegir archivo', 'Choose file')}
+            <FileUp size={20} />{t('chooseFile')}
           </button>
           <p className="mt-3 text-center text-sm text-muted">.brio · .brio.txt · .txt · .json · 1 MiB</p>
         </>
@@ -94,39 +94,39 @@ export function ImportDialog({ onClose, onImport, importCode }: {
           {method === 'paste' ? (
             <label className="grid min-w-0 gap-2">
               <span className="flex items-center justify-between text-sm text-muted">
-                {t('Texto de la rutina', 'Workout text')}
+                {t('workoutText')}
                 <span className="font-mono text-accent" aria-live="polite">
                   {raw.trim() ? detectFormat(raw) === 'json' ? 'JSON' : '.brio' : '.brio / JSON'}
                 </span>
               </span>
-              <textarea ref={textRef} aria-label={t('Texto de la rutina', 'Workout text')}
+              <textarea ref={textRef} aria-label={t('workoutText')}
                 value={raw} onChange={event => { setRaw(event.target.value); setErrors([]) }}
                 className="h-52 w-full rounded-xl border border-line bg-base p-3 font-mono text-[16px] leading-relaxed"
                 spellCheck={false} autoCapitalize="none" disabled={busy}
-                placeholder={t('name: Circuito\n@repeat 4\n40s/20s Sentadillas', 'name: Circuit\n@repeat 4\n40s/20s Squats')} />
+                placeholder={t('exampleText')} />
             </label>
           ) : (
-            <input type="url" disabled={busy} aria-label={t('URL del entrenamiento', 'Workout URL')}
+            <input type="url" disabled={busy} aria-label={t('workoutUrl')}
               autoComplete="url" value={address} onChange={event => { setAddress(event.target.value); setErrors([]) }}
               placeholder="https://example.com/hiit.brio" className="min-w-0 rounded-xl border border-line bg-base px-4 py-3" />
           )}
           <button className="btn btn-primary" disabled={busy || !(method === 'paste' ? raw : address).trim()}>
-            {t('Importar', 'Import')}
+            {t('import')}
           </button>
         </form>
       )}
       {busy && <p className="mt-4 flex items-center gap-2 text-sm text-muted" role="status">
-        <LoaderCircle className="animate-spin" size={18} />{t('Importando…', 'Importing…')}
+        <LoaderCircle className="animate-spin" size={18} />{t('importing')}
       </p>}
       {errors.length > 0 && (
         <ul className="notice mt-4 grid max-h-44 gap-2 overflow-auto" role="alert">
           {errors.slice(0, 100).map(({ line, message }, i) => <li key={i}>
             {line && (method === 'paste'
-              ? <button className="mr-1 font-semibold underline" onClick={() => selectLine(line)}>{t('Línea', 'Line')} {line}:</button>
-              : <strong>{t('Línea', 'Line')} {line}: </strong>)}
+              ? <button className="mr-1 font-semibold underline" onClick={() => selectLine(line)}>{t('line')} {line}:</button>
+              : <strong>{t('line')} {line}: </strong>)}
             {translateError(message, locale)}
           </li>)}
-          {errors.length > 100 && <li>{t('Se muestran los primeros 100 errores.', 'Showing the first 100 errors.')}</li>}
+          {errors.length > 100 && <li>{t('tooManyErrors')}</li>}
         </ul>
       )}
     </Dialog>

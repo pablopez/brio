@@ -1,2 +1,3 @@
-export { I18nProvider, useI18n, musicLabel, tagLabels, type Locale } from './locale'
+export { I18nProvider, useI18n } from './locale'
+export { languages, translate, type Locale } from './catalog'
 export { translateError } from './errors'

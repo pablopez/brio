@@ -4,7 +4,7 @@ import {
   durationSeconds, isPresetTag, MAX_NAME_LENGTH, normalizeTag, presetTags, TagIcon, workoutSchema,
   type StoredWorkout, type WorkoutPayload,
 } from '@/entities/workout'
-import { tagLabels, translateError, useI18n } from '@/shared/i18n'
+import { translateError, useI18n } from '@/shared/i18n'
 import { formatTime } from '@/shared/lib/format'
 import { exerciseName, IntervalRow, newInterval, type DraftInterval } from './IntervalRow'
 import './editor.css'
@@ -27,7 +27,7 @@ function initialIntervals(workout?: StoredWorkout) {
 
 export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps) {
   const { locale, t } = useI18n()
-  const [name, setName] = useState(workout?.name ?? t('Nuevo entrenamiento', 'New workout'))
+  const [name, setName] = useState(workout?.name ?? t('newWorkout'))
   const [author, setAuthor] = useState(workout?.author ?? '')
   const [music, setMusic] = useState(workout?.musicUrl ?? '')
   const [tags, setTags] = useState(workout?.tags ?? [])
@@ -40,7 +40,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
 
   const repeat = Number(rounds)
   const hiit = rows.map(row => ({
-    exercise: exerciseName(row, t('Descanso', 'Rest')),
+    exercise: exerciseName(row, t('rest')),
     type: row.type,
     duration: Number(row.duration),
   }))
@@ -48,8 +48,8 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
   const total = durationSeconds({ repeat, hiit })
   const validRound = hiit.every(({ duration }) => Number.isSafeInteger(duration) && duration > 0)
   const validTotal = validRound && Number.isInteger(repeat) && repeat > 0 && Number.isSafeInteger(total * 1000)
-  const saveLabel = workout ? t('Guardar cambios', 'Save changes') : t('Guardar entrenamiento', 'Save workout')
-  const totalLabel = t('Duración total', 'Total duration')
+  const saveLabel = workout ? t('saveChanges') : t('saveWorkout')
+  const totalLabel = t('totalDuration')
 
   const selectedTags = new Set(tags.map(normalizeTag))
   const customTags = [...selectedTags].filter(tag => !isPresetTag(tag))
@@ -111,12 +111,12 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
   return (
     <main className="workout-editor">
       <header className="we-header">
-        <button type="button" className="icon-btn" aria-label={t('Volver sin guardar', 'Go back without saving')}
+        <button type="button" className="icon-btn" aria-label={t('backWithoutSaving')}
           disabled={saving} onClick={onCancel}>
           <ArrowLeft size={22} />
         </button>
         <h1 className="display">
-          {workout ? t('Editar entrenamiento', 'Edit workout') : t('Nuevo entrenamiento', 'New workout')}
+          {workout ? t('editWorkout') : t('newWorkout')}
         </h1>
         <div className="we-total">
           <span>{totalLabel}</span>
@@ -131,29 +131,29 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
           <div className="we-details">
             <label className="we-name">
               <span className="we-label">
-                {t('Nombre', 'Name')}
+                {t('name')}
                 <span className={name.trim().length > MAX_NAME_LENGTH ? 'we-invalid' : ''} aria-hidden="true">
                   {name.trim().length}/{MAX_NAME_LENGTH}
                 </span>
               </span>
               <input
-                className="we-input" name="name" required placeholder={t('Ej. Tabata Core', 'e.g. Tabata Core')}
+                className="we-input" name="name" required placeholder={t('nameExample')}
                 value={name} onChange={event => setName(event.target.value)}
                 aria-invalid={error?.field === 'name'}
               />
             </label>
             <label>
-              <span className="we-label">{t('Autor', 'Author')}</span>
+              <span className="we-label">{t('author')}</span>
               <input
-                className="we-input" name="author" placeholder={t('Anónimo', 'Anonymous')}
+                className="we-input" name="author" placeholder={t('anonymous')}
                 value={author} onChange={event => setAuthor(event.target.value)}
                 aria-invalid={error?.field === 'author'}
               />
             </label>
             <div>
-              <label className="we-label" htmlFor="we-rounds">{t('Rondas', 'Rounds')}</label>
+              <label className="we-label" htmlFor="we-rounds">{t('rounds')}</label>
               <div className="we-stepper">
-                <button type="button" aria-label={t('Quitar una ronda', 'Remove one round')}
+                <button type="button" aria-label={t('removeRound')}
                   onClick={() => changeRounds(-1)} disabled={repeat <= 1}>
                   <Minus size={17} />
                 </button>
@@ -162,17 +162,17 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
                   value={rounds} onChange={event => setRounds(event.target.value)}
                   aria-invalid={error?.field === 'repeat'}
                 />
-                <button type="button" aria-label={t('Añadir una ronda', 'Add one round')} onClick={() => changeRounds(1)}>
+                <button type="button" aria-label={t('addRound')} onClick={() => changeRounds(1)}>
                   <Plus size={17} />
                 </button>
               </div>
             </div>
             <div className="we-tags">
-              <span id="we-tags" className="we-label">{t('Etiquetas', 'Tags')}</span>
+              <span id="we-tags" className="we-label">{t('tags')}</span>
               <div className="we-presets" role="group" aria-labelledby="we-tags">
                 {presetTags.map(tag => (
                   <button type="button" key={tag} aria-pressed={selectedTags.has(tag)}
-                    aria-label={tagLabels[tag][locale]} title={tagLabels[tag][locale]}
+                    aria-label={t(`tag.${tag}`)} title={t(`tag.${tag}`)}
                     onClick={() => {
                       setTags(selectedTags.has(tag) ? tags.filter(item => normalizeTag(item) !== tag) : [...tags, tag])
                       setError(null)
@@ -184,7 +184,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
               {customTags.length > 0 && <div className="we-tag-field">
                 {customTags.map(tag => (
                   <button
-                    type="button" key={tag} aria-label={t(`Quitar etiqueta ${tag}`, `Remove tag ${tag}`)}
+                    type="button" key={tag} aria-label={t('removeTag', { tag })}
                     onClick={() => { setTags(tags.filter(item => item !== tag)); setError(null) }}
                   >
                     {tag}<X size={14} />
@@ -193,15 +193,15 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
               </div>}
             </div>
             <label className="we-tags">
-              <span className="we-label">{t('Enlace de música', 'Music link')}</span>
+              <span className="we-label">{t('musicLink')}</span>
               <input className="we-input" type="url" name="musicUrl" autoCapitalize="none" placeholder="https://…"
                 value={music} onChange={event => setMusic(event.target.value)} aria-invalid={error?.field === 'musicUrl'} />
             </label>
           </div>
 
           <div className="we-list-title">
-            <h2 className="display">{t('Intervalos', 'Intervals')}</h2>
-            <span>{validRound ? formatTime(roundDuration) : '--:--'} {t('por ronda', 'per round')}</span>
+            <h2 className="display">{t('intervals')}</h2>
+            <span>{validRound ? formatTime(roundDuration) : '--:--'} {t('perRound')}</span>
           </div>
           <div className="we-timeline" aria-hidden="true" style={{ columnGap: `min(4px, ${15 / Math.max(1, rows.length)}%)` }}>
             {rows.map(row => (
@@ -221,7 +221,7 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
             ))}
           </ol>
           <button type="button" className="btn we-add" ref={addButton} onClick={addRow}>
-            <Plus size={19} /> {t('Añadir intervalo', 'Add interval')}
+            <Plus size={19} /> {t('addInterval')}
           </button>
         </fieldset>
 
@@ -229,13 +229,13 @@ export function WorkoutEditor({ workout, onSave, onCancel }: WorkoutEditorProps)
           {error && <p role="alert" className="we-invalid">{translateError(error.message, locale)}</p>}
           <div className="we-summary">
             <button type="button" className="btn we-reset" disabled={saving || !rows.length}
-              onClick={() => changeRows([])} title={t('Borrar todos los intervalos', 'Clear all intervals')}>
-              <RotateCcw size={18} /> {t('Reiniciar', 'Reset')}
+              onClick={() => changeRows([])} title={t('clearIntervals')}>
+              <RotateCcw size={18} /> {t('reset')}
             </button>
             <button type="submit" className="btn btn-primary" disabled={saving || !rows.length}
               aria-label={saveLabel}>
               <Check size={19} />
-              {saving ? t('Guardando…', 'Saving…') : saveLabel}
+              {saving ? t('saving') : saveLabel}
             </button>
           </div>
         </footer>

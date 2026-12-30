@@ -9,10 +9,10 @@ import { buildSharePayload } from '../lib/buildSharePayload'
 export function ShareRoutineControl({ routine }: { routine: Routine }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(false)
-  const label = t('Compartir', 'Share')
+  const label = t('share')
   return (
     <>
-      <button className="icon-btn hover:text-paper" title={label} aria-label={label + ' ' + routine.name}
+      <button className="icon-btn hover:text-paper" title={label} aria-label={t('shareNamed', { name: routine.name })}
         onClick={() => setOpen(true)}><Share2 size={18} /></button>
       {open && <Dialog title={label} onClose={() => setOpen(false)}>
         <ShareOptions routine={routine} />
@@ -43,11 +43,11 @@ function ShareOptions({ routine }: { routine: Routine }) {
   }, [status])
 
   if (!payload) return <p className="notice" role="alert">{translateError(error ?? '', locale)}</p>
-  const whatsapp = t('Compartir por WhatsApp', 'Share via WhatsApp')
-  const telegram = t('Compartir por Telegram', 'Share via Telegram')
-  const email = t('Compartir por email', 'Share via email')
-  const copy = t('Copiar entrenamiento', 'Copy workout')
-  const download = t('Descargar entrenamiento', 'Download workout')
+  const whatsapp = t('whatsapp')
+  const telegram = t('telegram')
+  const email = t('email')
+  const copy = t('copy')
+  const download = t('download')
   const action = 'grid min-h-11 place-items-center rounded-xl bg-base text-accent hover:bg-accent hover:text-black'
   return (
     <>
@@ -73,9 +73,9 @@ function ShareOptions({ routine }: { routine: Routine }) {
         <button className={action} aria-label={download} title={download}
           onClick={() => downloadFile(payload.file, payload.filename)}><Download /></button>
       </div>
-      <span className="sr-only" aria-live="polite">{status === 'copied' && t('Copiado', 'Copied')}</span>
+      <span className="sr-only" aria-live="polite">{status === 'copied' && t('copied')}</span>
       {status === 'manual' && <label className="block text-sm text-muted">
-        {t('No se pudo copiar automáticamente. Copia el texto seleccionado.', 'Copy failed. Copy the selected text manually.')}
+        {t('manualCopy')}
         <textarea readOnly ref={manual} value={payload.text} onFocus={event => event.target.select()}
           className="mt-2 h-32 w-full rounded-lg bg-base p-3 font-mono text-sm text-paper" />
       </label>}

@@ -1,15 +1,12 @@
 import { brioCodec, type Routine } from '@/entities/workout'
-import { BRAND_NAME } from '@/shared/config'
+import { translate } from '@/shared/i18n'
 import { slug } from '@/shared/lib/download'
 
 export function buildSharePayload(routine: Routine, locale = 'es') {
   const text = brioCodec.serialize(routine)
   const encoded = encodeURIComponent(text)
   const name = routine.name.replace(/[\r\n]+/g, ' ')
-  const brand = BRAND_NAME.toUpperCase()
-  const subject = locale === 'en'
-    ? `Import workout: ${name} in ${brand}`
-    : `Importa el entrenamiento: ${name} en ${brand}`
+  const subject = translate(locale, 'emailSubject', { name })
   const body = encodeURIComponent(text.replace(/\r\n?|\n/g, '\r\n'))
   const filename = slug(name, 'rutina') + '.brio'
   return {

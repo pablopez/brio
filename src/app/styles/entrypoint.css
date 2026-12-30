@@ -119,8 +119,8 @@
     max-width: none;
     transform: translate(-50%, -50%) rotate(var(--turn));
   }
-  .dialog::backdrop { background: #000a; backdrop-filter: blur(7px) }
-  .menu-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 17px 4px; text-align: left; font-size: 15px; font-weight: 550; letter-spacing: -.02em }
+  .dialog::backdrop {backdrop-filter: blur(7px) }
+  .menu-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 17px 4px; text-align: left; font-size: 15px; font-weight: 550; letter-spacing: -.02em; color:var(--color-text-accent); border-radius: 12px; }
   .menu-row + .menu-row { border-top: 1px solid var(--color-line) }
   .menu-row:hover { color: var(--color-accent) }
   .notice { color: var(--color-error); font-size: 14px; overflow-wrap: anywhere }

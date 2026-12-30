@@ -32,7 +32,7 @@ export function Dialog({ title, children, onClose }: DialogProps) {
     >
       <div className="mb-5 flex items-center justify-between gap-2">
         <h2 className="display text-[32px]" id={id}>{title}</h2>
-        <button type="button" className="icon-btn -mr-2 text-muted" aria-label={t('Cerrar', 'Close')} onClick={onClose}>
+        <button type="button" className="icon-btn -mr-2 text-muted" aria-label={t('close')} onClick={onClose}>
           <X size={21} />
         </button>
       </div>

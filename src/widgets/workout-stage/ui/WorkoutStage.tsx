@@ -20,10 +20,10 @@ export function WorkoutStage({ player, workout, onExit, onMenu, warning }: Stage
   const { status, current, next, remainingSeconds, stageRef, start, resume, pause, reset } = player
   const paused = status === 'paused'
   const value = formatTime(remainingSeconds)
-  const rounds = workout.repeat === 1 ? t('ronda', 'round') : t('rondas', 'rounds')
+  const rounds = workout.repeat === 1 ? t('round') : t('roundsLower')
   const description = formatTime(durationSeconds(workout)) + '  ·  ' + workout.repeat + ' ' + rounds
-  const phase = current.type === 'work' ? t('Trabajo', 'Work') : t('Descanso', 'Rest')
-  const home = t('Volver a Inicio', 'Back to home')
+  const phase = current.type === 'work' ? t('work') : t('rest')
+  const home = t('home')
 
   return (
     <div className="stage" ref={stageRef} data-status={status}>
@@ -36,32 +36,32 @@ export function WorkoutStage({ player, workout, onExit, onMenu, warning }: Stage
             <p>{description}</p>
           </div>
           <div className="stage-controls">
-            <button className="stage-start" onClick={start} aria-label={t('Iniciar', 'Start')}>
+            <button className="stage-start" onClick={start} aria-label={t('start')}>
               <Play fill="currentColor" strokeWidth={1} aria-hidden="true" />
             </button>
             <MusicLink url={workout.musicUrl} className="stage-music" size={24} />
           </div>
-          <span className="stage-hint">{t('Toca para empezar', 'Tap to start')}</span>
+          <span className="stage-hint">{t('tapStart')}</span>
         </>
       ) : status === 'finished' ? (
         <div className="stage-end">
           <Check size={52} strokeWidth={3} />
-          <h1 className="display">{t('¡Completado!', 'Well done!')}</h1>
+          <h1 className="display">{t('completed')}</h1>
           <p>{workout.name} · {description}</p>
-          <button className="btn w-full bg-black text-accent" onClick={reset}><RotateCcw size={19} /> {t('Repetir', 'Repeat')}</button>
+          <button className="btn w-full bg-black text-accent" onClick={reset}><RotateCcw size={19} /> {t('repeat')}</button>
           <button className="btn w-full border border-black/25" onClick={onExit}>{home}</button>
         </div>
       ) : (
         <>
-          <button type="button" className="stage-tap" aria-label={paused ? t('Reanudar', 'Resume') : t('Pausar', 'Pause')} onClick={paused ? resume : pause} />
+          <button type="button" className="stage-tap" aria-label={paused ? t('resume') : t('pause')} onClick={paused ? resume : pause} />
           <div className="stage-live">
             <div className="stage-topline">
               <span className="stage-phase" role="img" aria-label={phase}>
                 <PhaseIcon type={current.type} size={48} />
               </span>
               <div>
-                {paused && <span>{t('En pausa', 'Paused')} · </span>}
-                <span>{t('Ronda', 'Round')} {current.round} / {workout.repeat}</span>
+                {paused && <span>{t('paused')} · </span>}
+                <span>{t('currentRound')} {current.round} / {workout.repeat}</span>
               </div>
             </div>
             <div className="stage-center" style={{ '--digits': value.length, '--letters': current.exercise.length } as CSSProperties}>
@@ -70,17 +70,17 @@ export function WorkoutStage({ player, workout, onExit, onMenu, warning }: Stage
             </div>
             <div className="stage-bottom">
               {paused ? (
-                <span className="flex items-center justify-center gap-3"><Play fill="currentColor" />{t('Toca para reanudar', 'Tap to resume')}</span>
+                <span className="flex items-center justify-center gap-3"><Play fill="currentColor" />{t('tapResume')}</span>
               ) : (
                 <>
-                  {next && <p className="truncate">{t('Después', 'Next')} · {next.exercise}</p>}
-                  <p className="stage-pause-hint">{t('Toca para pausar', 'Tap to stop')}</p>
+                  {next && <p className="truncate">{t('next')} · {next.exercise}</p>}
+                  <p className="stage-pause-hint">{t('tapStop')}</p>
                   {warning && <p role="status" className="max-w-sm text-xs">{translateError(warning, locale)}</p>}
                 </>
               )}
             </div>
           </div>
-          {paused && <button className="icon-btn stage-corner stage-menu" onClick={onMenu} aria-label={t('Menú de sesión', 'Session menu')}><Menu size={30} /></button>}
+          {paused && <button className="icon-btn stage-corner stage-menu" onClick={onMenu} aria-label={t('sessionMenu')}><Menu size={30} /></button>}
         </>
       )}
     </div>

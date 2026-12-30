@@ -1,5 +1,5 @@
 import { BicepsFlexed, Dumbbell, Heart, House, Sun } from 'lucide-react'
-import { tagLabels, useI18n } from '@/shared/i18n'
+import { useI18n } from '@/shared/i18n'
 import { isPresetTag, normalizeTags } from '../model/tags'
 import { MusicLink } from './MusicLink'
 
@@ -9,9 +9,9 @@ const icons = {
 }
 
 export function TagIcon({ tag }: { tag: string }) {
-  const { locale } = useI18n()
+  const { t } = useI18n()
   if (!isPresetTag(tag)) return <span className="truncate" title={tag}>{tag}</span>
-  const label = tagLabels[tag][locale]
+  const label = t(`tag.${tag}`)
   const Icon = tag === '15min' || tag === '30min' || tag === '45min' ? null : icons[tag]
   return (
     <span role="img" aria-label={label} title={label} className="relative inline-flex items-center text-xs font-bold">

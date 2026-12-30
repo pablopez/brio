@@ -2,6 +2,14 @@
 
 Temporizador HIIT para móvil. Permite crear, editar y guardar rutinas en el navegador, entrenar sin conexión e intercambiar archivos JSON, `.brio` y `.txt`. La interfaz se inicia en español. En **Menú → Idioma** puedes elegir inglés.
 
+## Añadir un idioma
+
+1. Copia [es.json](src/shared/i18n/locales/es.json) en la misma carpeta con el código del idioma, por ejemplo `fr.json` o `pt-BR.json`.
+2. Escribe el nombre del idioma en `languageName`, por ejemplo `Français`. Traduce los valores y conserva las claves y los marcadores entre llaves como `{name}`, `{brand}` o `{position}`. Puedes cambiar su orden.
+3. Vuelve a compilar y publica la nueva versión. El idioma aparece automáticamente en **Menú → Idioma** y funciona sin conexión.
+
+Los textos ausentes o vacíos usan el español. Para traducir también las rutinas iniciales, añade el mismo código en [defaults.json](public/workouts/defaults.json). Si falta, se cargan las rutinas en español. Los entrenamientos guardados conservan su contenido.
+
 ## Probar la aplicación
 
 Usa Node.js 22.18 o posterior y npm. Desde la raíz del proyecto ejecuta lo siguiente.

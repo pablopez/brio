@@ -35,7 +35,7 @@ export function IntervalRow({
   const { t } = useI18n()
   const position = index + 1
   const path = `hiit.${index}`
-  const labels = { work: t('Trabajo', 'Work'), rest: t('Descanso', 'Rest') }
+  const labels = { work: t('work'), rest: t('rest') }
   const length = exerciseName(interval, labels.rest).trim().length
 
   return (
@@ -44,13 +44,13 @@ export function IntervalRow({
         {String(position).padStart(2, '0')}
       </span>
       <div className="we-type" role="group"
-        aria-label={t(`Tipo del intervalo ${position}`, `Interval ${position} type`)}>
+        aria-label={t('intervalType', { position })}>
         {(['work', 'rest'] as const).map(type => (
           <button
             type="button"
             key={type}
             title={labels[type]}
-            aria-label={`${labels[type]}, ${t('intervalo', 'interval')} ${position}`}
+            aria-label={t('interval', { type: labels[type], position })}
             aria-pressed={interval.type === type}
             onClick={() => {
               if (interval.type !== type) onChange({ ...interval, type, exercise: interval.exercise || undefined })
@@ -64,11 +64,11 @@ export function IntervalRow({
         <input
           className="we-input"
           name={`${path}.exercise`}
-          aria-label={t(`Ejercicio del intervalo ${position}`, `Exercise for interval ${position}`)}
+          aria-label={t('exerciseLabel', { position })}
           aria-invalid={invalidField === `${path}.exercise` || length > MAX_NAME_LENGTH}
           value={exerciseName(interval, labels.rest)}
           onChange={event => onChange({ ...interval, exercise: event.target.value })}
-          placeholder={interval.type === 'work' ? t('Ejercicio Sin Nombre', 'No Name Exercise') : t('Ej. Caminar', 'e.g. Walking')}
+          placeholder={interval.type === 'work' ? t('unnamed') : t('walking')}
           required
         />
         {length >= MAX_NAME_LENGTH - 5 && <span className={'text-xs tabular-nums ' + (length > MAX_NAME_LENGTH ? 'text-error' : 'text-muted')}>
@@ -79,7 +79,7 @@ export function IntervalRow({
         <input
           className="we-input"
           name={`${path}.duration`}
-          aria-label={t(`Segundos del intervalo ${position}`, `Seconds for interval ${position}`)}
+          aria-label={t('secondsLabel', { position })}
           aria-invalid={invalidField === `${path}.duration`}
           value={interval.duration}
           onChange={event => onChange({ ...interval, duration: event.target.value })}
@@ -89,15 +89,15 @@ export function IntervalRow({
       </div>
       <div className="we-tools">
         <button type="button" disabled={index === 0} onClick={() => onMove(-1)}
-          aria-label={t(`Subir intervalo ${position}`, `Move interval ${position} up`)}>
+          aria-label={t('moveUp', { position })}>
           <ArrowUp size={18} />
         </button>
         <button type="button" disabled={position === count} onClick={() => onMove(1)}
-          aria-label={t(`Bajar intervalo ${position}`, `Move interval ${position} down`)}>
+          aria-label={t('moveDown', { position })}>
           <ArrowDown size={18} />
         </button>
         <button type="button" className="we-remove" disabled={count === 1} onClick={onRemove}
-          aria-label={t(`Eliminar intervalo ${position}`, `Delete interval ${position}`)}>
+          aria-label={t('removeInterval', { position })}>
           <Trash2 size={17} />
         </button>
       </div>

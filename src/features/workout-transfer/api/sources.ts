@@ -142,7 +142,7 @@ export async function loadDefaultWorkouts(locale: Locale): Promise<Routine[]> {
     if (!response.ok) throw new Error()
     const bytes = await downloadBytes(response)
     const catalog = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
-    const routines: unknown = catalog?.[locale]
+    const routines: unknown = catalog?.[locale] ?? catalog?.es
     if (!Array.isArray(routines) || !routines.length) throw new Error()
     return routines.map(parseWorkout)
   } catch {

@@ -95,7 +95,7 @@
 .stage-pause-hint { font-size: 15px }
 .stage-bottom svg { stroke: var(--color-accent) }
 .stage-menu { left: auto; right: var(--pad-r); background: black; color: var(--color-accent) }
-.stage-menu:hover { background: #171917 }
+.stage-menu:hover { }
 .stage-end { position: relative; display: flex; align-items: center; flex-direction: column; width: min(90%, 380px); gap: 12px; color: black }
 .stage-end p { margin: 0 0 24px; overflow-wrap: anywhere }
 .stage-end h1 { color: black }

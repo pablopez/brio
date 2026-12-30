@@ -44,25 +44,22 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
     <>
       {tags.size > 0 && (
         <div className="-mx-1.5 mb-4 flex max-h-44 flex-wrap gap-2 overflow-y-auto p-1.5" role="group"
-          aria-label={t('Filtrar por etiqueta', 'Filter by tag')}
-          aria-description={t('Se muestran los entrenamientos con todas las etiquetas seleccionadas.', 'Workouts must match all selected tags.')}>
+          aria-label={t('filterTag')}
+          aria-description={t('filterHelp')}>
           {[undefined, ...tags].map(tag => (
             <button type="button" key={tag ?? ''} aria-pressed={tag ? active.includes(tag) : active.length === 0}
               onClick={() => toggleFilter(tag)}
               className="inline-flex min-h-11 min-w-11 max-w-full items-center justify-center rounded-full border border-line px-3 py-2 text-sm font-medium text-muted aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-black">
-              {tag ? <TagIcon tag={tag} /> : t('Todos', 'All')}
+              {tag ? <TagIcon tag={tag} /> : t('all')}
             </button>
           ))}
         </div>
       )}
       {!filtered.length && (
         <div className="grid justify-items-center gap-4 py-10 text-center">
-          <p role="status" className="max-w-xs text-muted">{t(
-            'No hay entrenamientos con todas estas etiquetas.',
-            'No workouts match all selected tags.',
-          )}</p>
+          <p role="status" className="max-w-xs text-muted">{t('noMatches')}</p>
           <button type="button" className="btn btn-secondary text-accent" onClick={() => setFilters([])}>
-            {t('Limpiar filtros', 'Clear filters')}
+            {t('clearFilters')}
           </button>
         </div>
       )}
@@ -80,46 +77,40 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
                 {needsShorterNames(item) ? <Pencil size={20} /> : <Play className="ml-0.5" size={20} fill="currentColor" />}
               </span>
             </div>
-            {needsShorterNames(item) && <p className="notice mt-3">{t(
-              'Acorta los ejercicios a 40 caracteres para iniciar. Puedes descargar el JSON original.',
-              'Shorten exercise names to 40 characters to start. You can download the original JSON.',
-            )}</p>}
+            {needsShorterNames(item) && <p className="notice mt-3">{t('shortenNames')}</p>}
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] font-medium tabular-nums">
               <span className="flex items-center gap-2"><Timer size={17} className="text-muted" />{formatTime(durationSeconds(item))}</span>
               <span className="flex items-center gap-2">
                 <Repeat2 size={17} className="text-muted" />
-                {item.repeat} {item.repeat === 1 ? t('ronda', 'round') : t('rondas', 'rounds')}
+                {item.repeat} {item.repeat === 1 ? t('round') : t('roundsLower')}
               </span>
             </div>
             <div className="mt-3 mb-5"><WorkoutTags tags={item.tags} musicUrl={item.musicUrl} /></div>
             <div className="mt-auto -mb-2 flex items-center justify-between text-muted">
-              <button onClick={() => onEdit(item)} className="relative inline-flex h-10 items-center gap-2 pr-4 text-sm font-medium hover:text-paper" aria-label={t('Editar ', 'Edit ') + item.name} title={t('Editar entrenamiento', 'Edit workout')}>
+              <button onClick={() => onEdit(item)} className="relative inline-flex h-10 items-center gap-2 pr-4 text-sm font-medium hover:text-paper" aria-label={t('editNamed', { name: item.name })} title={t('editWorkout')}>
                 <Pencil size={16} />
               </button>
               <div className="relative -mr-2 flex">
                 {!needsShorterNames(item) && <ShareRoutineControl routine={item} />}
-                <button className="icon-btn hover:text-paper" aria-label={t('Exportar ', 'Export ') + item.name}
-                  title={t('Exportar JSON', 'Export JSON')} onClick={() => exportWorkout(item)}><Download size={18} /></button>
-                <button className="icon-btn hover:text-error" aria-label={t('Eliminar ', 'Delete ') + item.name}
-                  title={t('Eliminar', 'Delete')} onClick={() => setSelected(item)}><Trash2 size={18} /></button>
+                <button className="icon-btn hover:text-paper" aria-label={t('exportNamed', { name: item.name })}
+                  title={t('exportJson')} onClick={() => exportWorkout(item)}><Download size={18} /></button>
+                <button className="icon-btn hover:text-error" aria-label={t('deleteNamed', { name: item.name })}
+                  title={t('delete')} onClick={() => setSelected(item)}><Trash2 size={18} /></button>
               </div>
             </div>
           </li>
         ))}
       </ul>
       {selected && (
-        <Dialog title={t('Eliminar entrenamiento', 'Delete workout')} onClose={close}>
-          <p className="text-muted">{t(
-            `«${selected.name}» se eliminará de este dispositivo. Esta acción no se puede deshacer.`,
-            `“${selected.name}” will be deleted from this device. This cannot be undone.`,
-          )}</p>
+        <Dialog title={t('deleteWorkout')} onClose={close}>
+          <p className="text-muted">{t('confirmDelete', { name: selected.name })}</p>
           {error && <p role="alert" className="notice mt-4">{translateError(error, locale)}</p>}
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <button className="btn btn-secondary" onClick={close}>{t('Cancelar', 'Cancel')}</button>
+            <button className="btn btn-secondary" onClick={close}>{t('cancel')}</button>
             <button className="btn btn-danger" onClick={async () => {
               try { await onDelete(selected); close() }
               catch { setError('No se pudo eliminar el entrenamiento del dispositivo.') }
-            }}>{t('Eliminar', 'Delete')}</button>
+            }}>{t('delete')}</button>
           </div>
         </Dialog>
       )}

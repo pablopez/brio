@@ -63,12 +63,12 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
     return stored
   }
 
-  if (!workouts && !error) return <p className="p-8 text-center text-muted" role="status">{t('Cargando biblioteca…', 'Loading library…')}</p>
+  if (!workouts && !error) return <p className="p-8 text-center text-muted" role="status">{t('loading')}</p>
   if (error && view.page === 'home') return (
     <main className="mx-auto grid min-h-dvh max-w-md content-center gap-6 p-6">
-      <h1 className="display text-4xl">{t('Biblioteca no disponible', 'Library unavailable')}</h1>
+      <h1 className="display text-4xl">{t('unavailable')}</h1>
       <p role="alert" className="text-muted">{translateError(error, locale)}</p>
-      <button className="btn btn-primary" onClick={() => setRetry(value => value + 1)}>{t('Volver a intentar', 'Try again')}</button>
+      <button className="btn btn-primary" onClick={() => setRetry(value => value + 1)}>{t('retry')}</button>
     </main>
   )
 
@@ -88,11 +88,11 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
   )
 
   if (view.page === 'saved') return (
-    <Dialog title={t('Entrenamiento actualizado', 'Workout updated')} onClose={goHome}>
-      <p className="text-muted">{t('Los cambios se han guardado. ¿Quieres empezar de nuevo con la rutina actualizada?', 'Changes saved. Start over with the updated workout?')}</p>
+    <Dialog title={t('updated')} onClose={goHome}>
+      <p className="text-muted">{t('restartPrompt')}</p>
       <div className="mt-6 grid gap-3">
-        <button className="btn btn-primary" onClick={() => start(view.workout)}>{t('Reiniciar entrenamiento', 'Restart workout')}</button>
-        <button className="btn btn-secondary" onClick={goHome}>{t('Volver a Inicio', 'Back to home')}</button>
+        <button className="btn btn-primary" onClick={() => start(view.workout)}>{t('restart')}</button>
+        <button className="btn btn-secondary" onClick={goHome}>{t('home')}</button>
       </div>
     </Dialog>
   )
