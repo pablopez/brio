@@ -119,7 +119,7 @@ La vista ocupa `100dvh`, sin desplazamiento. En la PWA instalada se usa el modo 
 | Estado | Presentación | Interacción y efectos |
 | --- | --- | --- |
 | Preparado (`ready`) | Fondo negro puro, nombre de la rutina y botón de reproducción de gran tamaño en el centro, ambos en verde lima. | Pulsar **Iniciar** habilita el audio, activa el reloj y solicita mantener la pantalla encendida si el usuario ha activado esa opción. |
-| En curso (`running`) | Icono de fase, nombre del ejercicio y cuenta atrás en `mm:ss`. La cortina verde lima asciende desde abajo. | Tocar cualquier punto pausa la sesión de inmediato. Al terminar un intervalo, el siguiente comienza automáticamente. |
+| En curso (`running`) | En vertical se muestran la fase, la ronda, el ejercicio, la cuenta atrás y el siguiente intervalo. En horizontal solo se muestran el ejercicio actual, el contador ampliado y la indicación de pausa. La cortina verde lima asciende desde abajo. | Tocar cualquier punto pausa la sesión de inmediato. Al terminar un intervalo, el siguiente comienza automáticamente. |
 | En pausa (`paused`) | Contador y cortina congelados, icono de menú y botón para continuar. | Se libera el *wake lock*. Tocar **Reanudar** o el fondo de la pausa continúa la sesión. Abrir el menú mantiene la pausa. |
 | Finalizado (`finished`) | Fondo verde lima completo, texto negro y acciones **Repetir** y **Volver a Inicio**. | Se detiene el reloj, se emite un único cierre final y se libera el *wake lock*. Repetir prepara la rutina desde el principio. |
 
@@ -136,6 +136,7 @@ Durante el entrenamiento, el icono de menú aparece en pausa. Mientras el menú 
 | **Editar entrenamiento** | Abre el formulario con la rutina actual. Tras guardar, ofrece reiniciar con los cambios o volver a Inicio. |
 | **Exportar entrenamiento (JSON)** | Descarga `<slug-name>.json` con el contenido de `WorkoutPayload`. En móviles puede añadirse la opción de compartir mediante Web Share API. |
 | **Mantener la pantalla encendida (Always-On Display)** | Guarda la preferencia en el dispositivo y la aplica al entrar en `running`. |
+| **Orientación** | Auto sigue la pantalla. Horizontal y Vertical giran la interfaz si la pantalla no coincide con la opción elegida. Se guarda en `brio:orientation` y se puede cambiar desde Inicio y en pausa. |
 | **Idioma** | Permite elegir Español o English desde el menú de Inicio o el de pausa. |
 | **Sobre la app** | Muestra la versión, el propósito, la autoría con enlace al [perfil de LinkedIn de Pablo López Jiménez](https://www.linkedin.com/in/pablo-lopez-jimenez/), la [licencia MIT](../LICENSE), el estado de instalación de la PWA y la disponibilidad sin conexión. |
 
@@ -189,7 +190,7 @@ src/
 └── shared/
     ├── lib/
     │   ├── clock/             # Reloj monotónico
-    │   ├── audio/             # Síntesis de pitidos con Web Audio API
+    │   ├── audio/             # Muestras WAV y pitidos con Web Audio API
     │   ├── wake-lock/         # Solicitud, liberación y recuperación del bloqueo
     │   └── storage/           # Acceso tipado a IndexedDB o localStorage
     ├── ui/                    # Diálogos, botones de icono, paneles e iconos accesibles
@@ -235,17 +236,18 @@ Un bucle con `requestAnimationFrame` obtiene el tiempo transcurrido y actualiza 
 En cada actualización, el motor sigue este orden.
 
 1. Calcula el tiempo absoluto y detecta los hitos que cumplen `previousElapsedMs < milestoneMs <= elapsedMs`. El cálculo incluye los cierres de intervalos que se hayan atravesado entre dos actualizaciones.
-2. Registra en `crossedMilestones` el número de hitos alcanzados desde el inicio. Cada intervalo aporta cuatro. Solo se emiten los avisos que van del valor anterior al nuevo, sin duplicarlos al reanudar. Si el navegador suspende la reproducción y varios avisos vencen a la vez, se da prioridad al cierre para evitar una ráfaga de pitidos.
+2. Compara el intervalo y los segundos restantes con la lectura anterior. Si el navegador se retrasa, emite como máximo una señal por actualización y omite los avisos caducados.
 3. Si se alcanzó `totalDurationMs`, pasa a `finished` y deja el fondo verde lima. En otro caso, localiza el segmento que contiene `elapsedMs` y calcula su contador y su progreso local.
 
 Al tocar la pantalla, el motor procesa los hitos hasta el instante del gesto, aunque este caiga entre dos fotogramas. Si ya terminó la rutina, prevalece `finished`. En cualquier otro caso, guarda el tiempo en `accumulatedMs`, congela la imagen y detiene el bucle. Al reanudar, actualiza `segmentStartTimestamp` y conserva los hitos emitidos. El tiempo en pausa queda excluido del cómputo.
 
-### 5.2. Síntesis de audio sin conexión
+### 5.2. Avisos de audio sin conexión
 
-El controlador del botón de reproducción crea o reanuda el `AudioContext` durante el gesto del usuario. Los avisos se generan con `OscillatorNode` y `GainNode`, con una envolvente breve para evitar clics y sin archivos de audio externos.
+El botón de reproducción crea o reanuda el `AudioContext` durante el gesto del usuario. Vite incluye en el paquete las muestras `countdown.wav` y `finish.wav` extraídas del archivo original de musik-fan. Los dos canales eran idénticos y se conserva uno a 44,1 kHz. Los avisos de cuartos y el sonido de reserva si falla la decodificación utilizan un oscilador.
 
-- **25 %, 50 % y 75 % de cada intervalo.** Un pitido breve por hito.
-- **100 % de cada intervalo.** Una señal diferenciada, por ejemplo un doble pitido o un tono más largo. El último cierre sirve también como señal final de la rutina.
+- Se mantienen los cuartos del 25 %, 50 % y 75 % que precedan a los últimos cinco segundos.
+- Al marcar 5, 4, 3, 2 y 1 suena la muestra corta. Al terminar suena la larga una sola vez. Esto también se aplica a los descansos.
+- Los intervalos de cinco segundos o menos usan los segundos disponibles. Si el primer pitido coincide con el cierre anterior prevalece la señal larga.
 
 Al pausar o salir se cancelan los sonidos pendientes. Al reanudar se evita repetir los avisos ya registrados.
 
@@ -259,7 +261,7 @@ Al pausar o salir se cancelan los sonidos pendientes. Al reanudar se evita repet
 
 ### 5.4. Instalación y funcionamiento sin conexión
 
-El archivo `manifest.webmanifest` declara `display: "standalone"`, `orientation: "portrait"`, `theme_color: "#000000"` y `background_color: "#000000"`. Incluye iconos de 192 × 192 y 512 × 512 píxeles y una versión adaptable (`maskable`).
+El archivo `manifest.webmanifest` declara `display: "standalone"`, `orientation: "any"`, `theme_color: "#000000"` y `background_color: "#000000"`. Incluye iconos de 192 × 192 y 512 × 512 píxeles y una versión adaptable (`maskable`).
 
 El service worker utiliza Workbox para almacenar de antemano los recursos estáticos necesarios para arrancar y ejecutar sesiones sin conexión. La caché de recursos y el almacenamiento de entrenamientos y preferencias tienen ciclos de vida separados. Una actualización de la aplicación debe conservar las rutinas guardadas.
 
@@ -271,7 +273,7 @@ La pantalla de sesión utiliza `select-none`, `touch-action: manipulation` y `ov
 
 `src/shared/styles/tokens.css` define las variables de Tailwind CSS v4 mediante `@theme`. El contador utiliza números de ancho fijo (`tabular-nums`) y una escala fluida con `clamp()` para aprovechar el ancho disponible sin desbordar la pantalla.
 
-La paleta de Brio combina verde lima (`#c1fa43`) y negro (`#000000`). En el reproductor, los textos y los iconos se ven en verde sobre negro y pasan a negro donde los cubre la cortina. La propiedad `mix-blend-mode: difference` permite que el cambio coincida con el borde de la cortina. Si el navegador no la admite, se utiliza un contorno negro y una sombra difusa. Al finalizar, el texto se mantiene negro sobre el fondo verde lima.
+La paleta de Brio combina verde lima (`#c1fa43`) y negro (`#000000`). Las cifras y las letras de la sesión mantienen el relleno negro y el contorno verde lima durante todo el recorrido de la cortina. La vista se adapta al tamaño efectivo del reproductor sin reiniciar el reloj.
 
 Debe comprobarse la legibilidad sobre negro, sobre verde lima y con el borde de la cortina atravesando el contenido. El objetivo mínimo es contraste AA y se aspira a AAA.
 
@@ -318,10 +320,10 @@ Los siguientes casos sirven de referencia para las pruebas de dominio con Vitest
 | Importar y volver a exportar el ejemplo | Se conservan los cinco campos públicos y el orden de los intervalos. Ningún metadato local aparece en el archivo. |
 | Importar una rutina con nombre de entrenamiento o de intervalo de 41 caracteres, `hiit` vacío o duración cero | Cada error impide guardar e identifica el campo afectado. La biblioteca permanece intacta. |
 | Importar la rutina de referencia de 45 minutos | Se obtienen 77 intervalos y 2.700 segundos, con tres descansos adicionales entre repeticiones. |
-| Ejecutar las cuatro rondas del ejemplo | Hay ocho intervalos, 24 avisos breves y ocho señales de cierre. La última coincide con el final en `04:00`. |
+| Ejecutar las cuatro rondas del ejemplo | Hay ocho intervalos, 20 avisos de cuartos, 40 pitidos de cuenta atrás y ocho señales de cierre. La última coincide con el final en `04:00`. |
 | Pausar la primera plancha a los 20 s y esperar 10 s | El contador permanece en `00:20` y la mitad inferior sigue verde lima. Tras reanudar, el siguiente aviso llega al cabo de 10 s de actividad, sin repetir el del 50 %. |
 | Pasar de 39,9 s a 40,1 s entre dos actualizaciones | Se emite una sola señal de cierre. El descanso muestra `00:20` y la cortina refleja los 0,1 s transcurridos del nuevo intervalo. |
-| Completar un intervalo de 1 s | Los hitos se sitúan en 250, 500, 750 y 1000 ms, independientemente del redondeo del contador. |
+| Iniciar un entrenamiento de 1 s | Se oye el pitido corto de inicio y la señal larga al finalizar. |
 | Terminar y repetir | El fondo queda verde lima con texto negro al finalizar. Repetir vuelve a `ready` con fondo negro y permite que todos los hitos vuelvan a sonar. |
 | Abrir el menú durante una pausa | El reloj se mantiene detenido. Cerrar el menú no reanuda la sesión ni solicita mantener la pantalla encendida. |
 | Recuperar la visibilidad con la preferencia activa | Solo se vuelve a solicitar el bloqueo si la sesión sigue en `running` y se ha perdido el anterior. |

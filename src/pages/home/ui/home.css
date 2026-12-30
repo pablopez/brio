@@ -1,16 +1,16 @@
 .home {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: var(--app-height);
   max-width: 1264px;
   margin-inline: auto;
-  padding-inline: max(clamp(20px, 5vw, 64px), env(safe-area-inset-left)) max(clamp(20px, 5vw, 64px), env(safe-area-inset-right));
+  padding-inline: max(clamp(20px, 5cqw, 64px), var(--safe-left)) max(clamp(20px, 5cqw, 64px), var(--safe-right));
 }
 .home-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: calc(clamp(20px, 4dvh, 36px) + env(safe-area-inset-top));
+  padding-top: calc(clamp(20px, calc(var(--app-height) * 0.04), 36px) + var(--safe-top));
 }
 .welcome {
   display: flex;
@@ -19,15 +19,15 @@
   justify-content: center;
   flex: 1;
   text-align: center;
-  padding-top: 24px;
-  padding-bottom: calc(clamp(46px, 10dvh, 108px) + env(safe-area-inset-bottom));
+  padding-top: min(24px, var(--app-height) * .04);
+  padding-bottom: calc(clamp(12px, var(--app-height) * .1, 108px) + var(--safe-bottom));
 }
 .runner {
   display: grid;
   place-items: center;
-  width: min(100%, 48dvh, 462px);
+  width: min(100%, calc(var(--app-height) * .48), 462px);
   aspect-ratio: 400 / 256;
-  margin: 0 0 clamp(18px, 3dvh, 32px);
+  margin: 0 0 clamp(18px, calc(var(--app-height) * 0.03), 32px);
   transform: translateX(-3.5%);
   user-select: none;
   pointer-events: none;
@@ -42,21 +42,21 @@
   justify-content: center;
   align-items: center;
   gap: 12px;
-  min-width: clamp(176px, 55vw, 256px);
+  min-width: clamp(176px, 55cqw, 256px);
   min-height: 64px;
   padding: 12px 32px 16px;
   color: var(--color-accent);
-  font-size: clamp(36px, min(11vw, 7dvh), 56px);
+  font-size: clamp(36px, min(11cqw, calc(var(--app-height) * 0.07)), 56px);
   transition: color .15s, transform .15s;
 }
 .welcome-start:enabled:hover { color: var(--color-accent-hover) }
 .welcome-start:enabled:active { transform: scale(.96) }
-.library { padding: clamp(18px, 3dvh, 32px) 0 calc(70px + env(safe-area-inset-bottom)) }
-@media (max-width: 600px) {
+.library { padding: clamp(18px, calc(var(--app-height) * 0.03), 32px) 0 calc(70px + var(--safe-bottom)) }
+@container app (max-width: 600px) {
   .home-top .display { font-size: 32px }
-  .welcome { padding-bottom: calc(12dvh + env(safe-area-inset-bottom)) }
+  .welcome { padding-bottom: calc(var(--app-height) * .12 + var(--safe-bottom)) }
 }
 @media (max-height: 650px) {
-  .welcome { padding-bottom: 24px }
-  .runner { width: min(76%, 39dvh); margin-bottom: 18px }
+  .welcome { padding-block: 12px }
+  .runner { width: min(76%, calc(var(--app-height) * 0.39)); margin-bottom: 18px }
 }

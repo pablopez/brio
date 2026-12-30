@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { ChevronRight, Download, Globe, Info, Linkedin, LogOut, Pencil, Play, Smartphone, MonitorUp, RefreshCw } from 'lucide-react'
+import { ChevronRight, Download, Globe, Info, Linkedin, LogOut, Pencil, Play, Smartphone, MonitorUp, RefreshCw, RotateCw } from 'lucide-react'
 import { appVersion, type Preferences } from '@/shared/config'
 import { useI18n } from '@/shared/i18n'
 import { Dialog } from '@/shared/ui'
@@ -66,6 +66,19 @@ export function SessionMenu({ preferences, session, onClose, children }: Props) 
           className="ml-auto cursor-pointer rounded-lg border border-line bg-base px-3 py-2 text-[16px] text-accent">
           <option value="es" lang="es">Español</option>
           <option value="en" lang="en">English</option>
+        </select>
+      </label>
+      <label className="menu-row">
+        <RotateCw size={20} />{t('Orientación', 'Orientation')}
+        <select value={preferences.orientation} aria-label={t('Orientación', 'Orientation')}
+          onChange={event => {
+            const value = event.target.value
+            preferences.onOrientation(value === 'landscape' || value === 'portrait' ? value : 'auto')
+          }}
+          className="ml-auto min-w-0 cursor-pointer rounded-lg border border-line bg-base px-3 py-2 text-[16px] text-accent">
+          <option value="auto">Auto</option>
+          <option value="landscape">{t('Horizontal', 'Landscape')}</option>
+          <option value="portrait">{t('Vertical', 'Portrait')}</option>
         </select>
       </label>
       <button className="menu-row" role="switch" aria-checked={keepAwake} onClick={() => onKeepAwake(!keepAwake)}>

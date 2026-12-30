@@ -29,7 +29,7 @@ export default defineConfig({
         lang: 'es',
         start_url: './',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         theme_color: '#000000',
         background_color: '#000000',
         icons: [

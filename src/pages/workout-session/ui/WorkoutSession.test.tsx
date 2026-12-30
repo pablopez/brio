@@ -9,7 +9,10 @@ function open(musicUrl?: string) {
     source: 'local', schemaVersion: 1, createdAt: '', updatedAt: '',
     hiit: [{ duration: 30, exercise: 'Salto', type: 'work' }],
   }
-  const preferences = { keepAwake: false, onKeepAwake: vi.fn(), installed: false, offlineReady: false }
+  const preferences = {
+    keepAwake: false, onKeepAwake: vi.fn(), installed: false, offlineReady: false,
+    orientation: 'auto' as const, onOrientation: vi.fn(),
+  }
   render(<WorkoutSession workout={workout} onExit={vi.fn()} onEdit={vi.fn()} preferences={preferences} />)
 }
 

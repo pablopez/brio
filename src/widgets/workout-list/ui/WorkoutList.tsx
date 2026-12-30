@@ -66,9 +66,9 @@ export function WorkoutList({ workouts, onStart, onEdit, onDelete }: ListProps) 
           </button>
         </div>
       )}
-      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid gap-4 @min-[768px]:grid-cols-2 @min-[1280px]:grid-cols-3">
         {filtered.map(item => (
-          <li key={item.id} className="relative flex min-w-0 flex-col rounded-[22px] border border-line bg-card p-5 transition-colors hover:border-[#51554d] sm:p-6">
+          <li key={item.id} className="relative flex min-w-0 flex-col rounded-[22px] border border-line bg-card p-5 transition-colors hover:border-[#51554d] @min-[640px]:p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-[22px] leading-tight font-bold tracking-tight wrap-anywhere">

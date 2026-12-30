@@ -19,6 +19,28 @@ afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); history.replaceSt
 
 const catalog = readFileSync('public/workouts/defaults.json', 'utf8')
 
+it('sigue el dispositivo en Auto y recuerda la orientación elegida', async () => {
+  const media = Object.assign(new EventTarget(), { matches: false })
+  vi.stubGlobal('matchMedia', () => media)
+  const first = mount()
+  await openMenu()
+  const selector = screen.getByRole('combobox', { name: 'Orientación' })
+  expect(selector).toHaveValue('auto')
+  fireEvent.change(selector, { target: { value: 'landscape' } })
+  expect(document.documentElement.dataset.rotate).toBe('landscape')
+  media.matches = true
+  media.dispatchEvent(new Event('change'))
+  expect(document.documentElement.dataset.rotate).toBeUndefined()
+  first.unmount()
+  mount()
+  await openMenu()
+  expect(screen.getByLabelText('Orientación')).toHaveValue('landscape')
+  fireEvent.change(screen.getByLabelText('Orientación'), { target: { value: 'portrait' } })
+  expect(document.documentElement.dataset.rotate).toBe('portrait')
+  fireEvent.change(screen.getByLabelText('Orientación'), { target: { value: 'auto' } })
+  expect(document.documentElement.dataset.rotate).toBeUndefined()
+})
+
 it.each([
   ['es', '¡VAMOS!', 'Cardio sin saltos', 'Marcha en el sitio'],
   ['en', 'GO!', 'Low-impact cardio', 'March in place'],

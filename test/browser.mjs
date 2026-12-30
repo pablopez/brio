@@ -83,6 +83,17 @@ async function checkMobile(browser, url, viewport) {
     await music.tap({ trial: true })
     await tap('Iniciar')
     await heading('Salto')
+    const landscape = { width: viewport.height, height: viewport.width }
+    await page.setViewportSize(landscape)
+    await page.locator('.stage-topline').waitFor({ state: 'hidden' })
+    assert.equal(await page.getByText(/^Después/).isVisible(), false)
+    assert.ok(await page.getByRole('timer').evaluate(timer => {
+      const style = getComputedStyle(timer)
+      return parseFloat(style.fontSize) > innerHeight / 2 && style.webkitTextFillColor === 'rgb(0, 0, 0)' &&
+        style.webkitTextStrokeColor === 'rgb(193, 250, 67)' && timer.scrollWidth <= timer.clientWidth
+    }))
+    await page.setViewportSize(viewport)
+    await page.locator('.stage-topline').waitFor()
     await waitForProgress(0.02)
     await tap('Pausar')
     await button('Menú de sesión').waitFor()
@@ -95,6 +106,13 @@ async function checkMobile(browser, url, viewport) {
     assert.ok(Math.abs(curtain.height / viewport.height - frozen) < 0.001)
 
     await tap('Menú de sesión')
+    const orientation = page.getByLabel('Orientación')
+    await orientation.selectOption('landscape')
+    await tap('Cerrar')
+    await page.locator('.stage-topline').waitFor({ state: 'hidden' })
+    assert.equal(await progress(), frozen)
+    await tap('Menú de sesión')
+    await orientation.selectOption('auto')
     await tap('Editar entrenamiento')
     await fill('Ejercicio del intervalo 1', 'Cambio descartado')
     await tap('Volver sin guardar')
@@ -141,10 +159,20 @@ async function checkMobile(browser, url, viewport) {
     await chooser.setFiles({ name: download.suggestedFilename(), mimeType: 'application/json', buffer })
     await page.getByText('00:02', { exact: true }).waitFor()
     await tap('Saltos 2s')
+    // Comprobar la reproducción de las muestras WAV reales sin conexión.
+    await page.evaluate(() => {
+      window.cues = []
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.cues.push(Math.round(this.buffer.duration * 1000))
+        return start.apply(this, args)
+      }
+    })
     await tap('Iniciar')
     await heading('Salto')
     await heading('Descanso')
     await heading('¡Completado!')
+    assert.deepEqual(await page.evaluate(() => window.cues), [100, 500, 500])
     assert.equal(await progress(), 1)
     await tap('Repetir')
     await button('Iniciar').waitFor()

@@ -13,6 +13,10 @@ npm run dev
 
 Abre la dirección que muestra Vite. Crea un entrenamiento o importa [Tabata Core 4m](docs/tabata-core-4m.json). El corredor indica trabajo y el personaje dormido indica descanso. La cortina verde y los avisos se reinician en cada intervalo. Toca la pantalla para pausar y abre el menú para editar, exportar o salir.
 
+En **Menú → Orientación** puedes elegir Auto, Horizontal o Vertical. Auto sigue la orientación de la pantalla. En horizontal, durante la sesión solo se ven el ejercicio actual, el contador ampliado y la indicación para pausar. Toca de nuevo para reanudar.
+
+Los últimos cinco segundos de cada ejercicio y descanso tienen un pitido por segundo y una señal larga al terminar. Las dos muestras proceden del WAV aportado `696048__musik-fan__up-to-the-top-of-the-hour-beep.wav` de musik-fan y están incluidas en la aplicación para funcionar sin conexión.
+
 Los entrenamientos y las preferencias se guardan por navegador y origen. Exporta una copia antes de borrar los datos del sitio o cambiar de dispositivo. El JSON contiene exclusivamente la rutina. La descarga por URL necesita conexión y un servidor que permita la lectura desde el navegador.
 
 ## Primer entrenamiento

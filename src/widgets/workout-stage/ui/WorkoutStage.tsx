@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { ArrowLeft, Check, Menu, Play, RotateCcw } from 'lucide-react'
 import { durationSeconds, MusicLink, type WorkoutPayload } from '@/entities/workout'
 import type { useWorkoutPlayer } from '@/features/workout-player'
@@ -63,9 +64,9 @@ export function WorkoutStage({ player, workout, onExit, onMenu, warning }: Stage
                 <span>{t('Ronda', 'Round')} {current.round} / {workout.repeat}</span>
               </div>
             </div>
-            <div className="stage-center">
+            <div className="stage-center" style={{ '--digits': value.length, '--letters': current.exercise.length } as CSSProperties}>
               <h1 className="display">{current.exercise}</h1>
-              <div role="timer" className="stage-count" style={{ fontSize: 'min(' + (150 / value.length) + 'vw, 35dvh)' }}>{value}</div>
+              <div role="timer" className="stage-count">{value}</div>
             </div>
             <div className="stage-bottom">
               {paused ? (
@@ -73,7 +74,7 @@ export function WorkoutStage({ player, workout, onExit, onMenu, warning }: Stage
               ) : (
                 <>
                   {next && <p className="truncate">{t('Después', 'Next')} · {next.exercise}</p>}
-                  <p className="text-sm">{t('Toca para pausar', 'Tap to pause')}</p>
+                  <p className="stage-pause-hint">{t('Toca para pausar', 'Tap to stop')}</p>
                   {warning && <p role="status" className="max-w-sm text-xs">{translateError(warning, locale)}</p>}
                 </>
               )}

@@ -4,7 +4,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  height: 100dvh;
+  height: var(--app-height);
+  container: stage / size;
   background: black;
   color: var(--color-accent);
   text-align: center;
@@ -13,29 +14,29 @@
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
-  --pad-t: max(24px, env(safe-area-inset-top));
-  --pad-b: max(28px, env(safe-area-inset-bottom));
-  --pad-l: max(18px, env(safe-area-inset-left));
-  --pad-r: max(18px, env(safe-area-inset-right));
+  --pad-t: max(min(24px, var(--app-height) * .035), var(--safe-top));
+  --pad-b: max(min(28px, var(--app-height) * .04), var(--safe-bottom));
+  --pad-l: max(18px, var(--safe-left));
+  --pad-r: max(18px, var(--safe-right));
 }
 .curtain { position: absolute; inset: 0; transform-origin: bottom; transform: scaleY(var(--workout-progress, 0)); background: var(--color-accent); will-change: transform }
 .stage-corner { position: absolute; left: var(--pad-l); top: var(--pad-t); z-index: 1 }
 .stage-summary, .stage-hint { position: absolute; inset-inline: 5%; overflow-wrap: anywhere }
-.stage-summary { bottom: 69%; max-height: calc(31dvh - var(--pad-t) - 48px) }
-.stage-summary h1, .stage-end h1 { font-size: min(12vw, 9dvh, 86px) }
-.stage-summary h1 { font-size: min(8.5vw, 5.3dvh, 68px); text-wrap: balance }
-.stage-summary p, .stage-end p { margin-top: 16px; font-size: clamp(14px, 2vw, 19px); font-weight: 500; font-variant-numeric: tabular-nums }
+.stage-summary { bottom: 69%; max-height: calc(31cqh - var(--pad-t) - 48px) }
+.stage-summary h1, .stage-end h1 { font-size: min(12cqw, 9cqh, 86px) }
+.stage-summary h1 { font-size: min(8.5cqw, 5.3cqh, 68px); text-wrap: balance }
+.stage-summary p, .stage-end p { margin-top: 16px; font-size: clamp(14px, 2cqw, 19px); font-weight: 500; font-variant-numeric: tabular-nums }
 .stage-summary p, .stage-hint { color: var(--color-accent) }
 .stage-hint { bottom: calc(8% + var(--pad-b)); font-size: 15px }
-.stage-start { position: relative; width: min(50vw, 35dvh, 278px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--color-accent); color: black; transition: transform .18s }
+.stage-start { position: relative; width: min(50cqw, 35cqh, 278px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--color-accent); color: black; transition: transform .18s }
 .stage-start:active { transform: scale(.96) }
 .stage-controls { position: relative; display: flex; align-items: center }
 .stage-music {
   position: absolute;
-  left: calc(100% + clamp(10px, 4vw, 28px));
+  left: calc(100% + clamp(10px, 4cqw, 28px));
   display: grid;
   place-items: center;
-  width: clamp(44px, 13vw, 58px);
+  width: clamp(44px, 13cqw, 58px);
   aspect-ratio: 1;
   border: 1px solid currentColor;
   border-radius: 50%;
@@ -49,16 +50,18 @@
   grid-template-rows: 1fr auto 1fr;
   padding: var(--pad-t) var(--pad-r) var(--pad-b) var(--pad-l);
   pointer-events: none;
-  text-shadow: var(--text-shadow-stage);
-  -webkit-text-stroke: 2.5px black;
+  color: black;
+  -webkit-text-fill-color: black;
+  -webkit-text-stroke: 2px var(--color-accent);
+  font-weight: 800;
   paint-order: stroke fill;
 }
-.stage-topline, .stage-bottom { font-size: clamp(15px, 2.5vw, 22px); font-weight: 650 }
-.stage-topline { display: flex; flex-direction: column; align-items: center; align-self: start; gap: 10px; font-size: clamp(13px, 2vw, 18px); text-transform: uppercase; letter-spacing: .04em }
+.stage-topline, .stage-bottom { font-size: clamp(16px, 2.5cqw, 22px) }
+.stage-topline { display: flex; flex-direction: column; align-items: center; align-self: start; gap: 10px; font-size: clamp(13px, 2cqw, 18px); text-transform: uppercase; letter-spacing: .04em }
 .stage-phase {
   display: grid;
   place-items: center;
-  width: clamp(52px, 9.5dvh, 84px);
+  width: clamp(52px, 9.5cqh, 84px);
   aspect-ratio: 1;
   color: black;
   background: var(--color-accent);
@@ -68,7 +71,7 @@
 .stage-phase svg { width: 77%; height: auto }
 .stage-center { min-width: 0 }
 .stage-center h1 {
-  font-size: min(8.5vw, 7dvh);
+  font-size: min(8.5cqw, 7cqh);
   line-height: 1.08;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -76,27 +79,30 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   padding: .08em;
-  -webkit-text-stroke-width: max(3px, .075em);
+  color: black;
+  -webkit-text-stroke-width: max(3px, .09em);
 }
-.stage-count { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.035em; line-height: 1.08; -webkit-text-stroke-width: max(4px, .034em); padding-right: .035em }
+.stage-count {
+  font-size: min(calc(150cqw / var(--digits)), 35cqh);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1.08;
+  -webkit-text-stroke-width: max(5px, .055em);
+}
 .stage-bottom { display: grid; grid-template-columns: minmax(0, 1fr); align-self: end; gap: 8px; min-width: 0 }
 .stage-bottom > p { margin-inline: auto; max-width: min(100%, 32rem) }
-.stage-bottom svg, .stage-menu svg { filter: drop-shadow(0 1px 2px black) drop-shadow(0 0 2px black) }
-.stage-menu { left: auto; right: var(--pad-r) }
-/* The same lime on both layers yields black exactly where the curtain passes. */
-@supports (mix-blend-mode: difference) {
-  .stage-live, .stage-menu { mix-blend-mode: difference; text-shadow: none }
-  .stage-live, .stage-center h1, .stage-count { -webkit-text-stroke-width: 0 }
-  .stage-menu svg, .stage-bottom svg { filter: none }
-}
+.stage-pause-hint { font-size: 15px }
+.stage-bottom svg { stroke: var(--color-accent) }
+.stage-menu { left: auto; right: var(--pad-r); background: black; color: var(--color-accent) }
+.stage-menu:hover { background: #171917 }
 .stage-end { position: relative; display: flex; align-items: center; flex-direction: column; width: min(90%, 380px); gap: 12px; color: black }
 .stage-end p { margin: 0 0 24px; overflow-wrap: anywhere }
 .stage-end h1 { color: black }
 .stage-end :focus-visible { outline-color: black }
-@media (max-height: 490px) {
+@container stage (max-height: 490px) {
   .stage-summary { bottom: 70%; max-height: none; inset-inline: 14% }
-  .stage-summary h1 { font-size: min(4vw, 5.8dvh) }
-  .stage { --pad-t: max(8px, env(safe-area-inset-top)); --pad-b: max(8px, env(safe-area-inset-bottom)) }
+  .stage-summary h1 { font-size: min(4cqw, 5.8cqh) }
   .stage-hint { bottom: var(--pad-b) }
   .stage-summary p { margin-top: 5px }
   .stage-end { gap: 6px }
@@ -106,4 +112,31 @@
   .stage-topline { flex-direction: row; justify-content: center; font-size: 12px }
   .stage-phase { width: 40px }
 }
-@media (max-width: 380px) { .stage-topline { font-size: 12px; gap: 12px } }
+@container stage (max-width: 380px) { .stage-topline { font-size: 12px; gap: 12px } }
+
+/* Only the current exercise, timer and tap hint remain while running. */
+@container stage (orientation: landscape) {
+  .stage-live {
+    grid-template-rows: 18% 66% 16%;
+    align-items: center;
+    padding-block: max(8px, var(--safe-top)) max(8px, var(--safe-bottom));
+  }
+  .stage-topline, .stage-bottom > p:not(.stage-pause-hint) { display: none }
+  .stage-center { display: contents }
+  .stage-center h1 {
+    /* Reserve space for two lines when a long title wraps. */
+    --title-size: max(7.5cqh, calc(100cqw / var(--letters)));
+    font-size: min(6cqw, 11cqh, calc(175cqw / var(--letters)), var(--title-size));
+    line-height: 1;
+    text-wrap: balance;
+    -webkit-line-clamp: 2;
+  }
+  .stage[data-status="paused"] .stage-center h1 { margin-inline: 46px }
+  .stage-count {
+    font-size: min(calc((100cqw - var(--pad-l) - var(--pad-r)) * 1.6 / var(--digits)), 72cqh);
+    line-height: .96;
+    -webkit-text-stroke-width: .045em;
+  }
+  .stage-bottom { align-self: center }
+  .stage-bottom, .stage-pause-hint { font-size: clamp(16px, 5cqh, 30px) }
+}

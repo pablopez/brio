@@ -8,7 +8,7 @@ interface InstallEvent extends Event {
 const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches ||
   Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
 
-export function usePwa(): Omit<Preferences, 'keepAwake' | 'onKeepAwake'> {
+export function usePwa(): Pick<Preferences, 'installed' | 'offlineReady' | 'install' | 'update'> {
   const [installed, setInstalled] = useState(standalone)
   const [prompt, setPrompt] = useState<InstallEvent>()
   const [offlineReady, setReady] = useState(false)

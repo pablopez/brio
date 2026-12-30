@@ -1,4 +1,8 @@
+export type Orientation = 'auto' | 'landscape' | 'portrait'
+
 export type Preferences = {
+  orientation: Orientation
+  onOrientation: (orientation: Orientation) => void
   keepAwake: boolean
   onKeepAwake: (enabled: boolean) => void
   offlineReady: boolean

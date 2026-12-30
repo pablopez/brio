@@ -75,72 +75,75 @@ describe('reproductor de intervalos', () => {
     expect(beeper.dispose).toHaveBeenCalledOnce()
   })
 
-  it('procesa un hito en el gesto de pausa y descuenta solo el tiempo activo', () => {
+  it('interrumpe la cuenta atrás al pausar y no repite pitidos al reanudar', () => {
     const { result, progress } = mount()
     act(result.current.start)
-    frame(19_999)
-    now = 20_000
+    frame(35_000)
+    expect(beeper.play).toHaveBeenLastCalledWith('tick')
+    now = 35_500
     act(result.current.pause)
     expect(result.current.status).toBe('paused')
+    expect(beeper.stop).toHaveBeenCalledOnce()
     expect(frames.size).toBe(0)
-    frame(30_000)
-    expect(progress()).toBe(0.5)
-    expect(result.current.remainingSeconds).toBe(20)
-    expect(beeper.play).toHaveBeenCalledTimes(2)
+    frame(45_500)
+    expect(progress()).toBe(35.5 / 40)
+    expect(result.current.remainingSeconds).toBe(5)
     act(result.current.resume)
-    frame(39_999)
+    frame(45_999)
+    expect(beeper.play).toHaveBeenCalledTimes(1)
+    frame(46_000)
     expect(beeper.play).toHaveBeenCalledTimes(2)
-    frame(40_000)
-    expect(beeper.play).toHaveBeenCalledTimes(3)
-    expect(progress()).toBe(0.75)
-    expect(result.current.remainingSeconds).toBe(10)
+    expect(result.current.remainingSeconds).toBe(4)
+    frame(50_000)
+    expect(beeper.play).toHaveBeenLastCalledWith('finish')
+    expect(result.current.current.type).toBe('rest')
   })
 
-  it('cambia de intervalo entre fotogramas y emite 24 avisos y 8 cierres en cuatro rondas', () => {
+  it('avisa en 5, 4, 3, 2, 1 y 0 tanto en trabajo como en descanso, sin duplicar cuartos', () => {
     const { result, progress } = mount()
     act(result.current.start)
-    frame(39_900)
-    frame(40_100)
-    expect(result.current.current.exercise).toBe('Descanso')
-    expect(result.current.remainingSeconds).toBe(20)
-    expect(progress()).toBeCloseTo(0.005)
-    expect(beeper.play.mock.calls).toEqual([[false], [false], [false], [true]])
-    expect(result.current.next?.round).toBe(2)
-    frame(60_000)
-    expect(progress()).toBe(0)
-    expect(result.current.current.round).toBe(2)
-    for (let time = 61_000; time <= 240_000; time += 1000) frame(time)
-    expect(beeper.play.mock.calls.filter(([closing]) => closing)).toHaveLength(8)
-    expect(beeper.play).toHaveBeenCalledTimes(32)
+    const cues = []
+    for (let time = 0; time <= 240_000; time += 250) {
+      const count = beeper.play.mock.calls.length
+      frame(time)
+      if (count < beeper.play.mock.calls.length) cues.push([time / 1000, beeper.play.mock.lastCall?.[0]])
+    }
+    const countdown = ['tick', 'tick', 'tick', 'tick', 'tick', 'finish']
+    const expected = [0, 60, 120, 180].flatMap(start => [
+      ...[10, 20, 30].map(second => [start + second, 'quarter']),
+      ...countdown.map((cue, i) => [start + 35 + i, cue]),
+      ...[45, 50].map(second => [start + second, 'quarter']),
+      ...countdown.map((cue, i) => [start + 55 + i, cue]),
+    ])
+    expect(cues).toEqual(expected)
+    expect(beeper.play).toHaveBeenCalledTimes(expected.length)
     expect(result.current.status).toBe('finished')
     expect(result.current.remainingSeconds).toBe(0)
     expect(result.current.next).toBeUndefined()
     expect(progress()).toBe(1)
     expect(frames.size).toBe(0)
     act(result.current.reset)
+    expect(beeper.stop).toHaveBeenCalledOnce()
     expect(result.current.status).toBe('ready')
     expect(progress()).toBe(0)
     act(result.current.start)
     frame(250_000)
-    expect(beeper.play).toHaveBeenCalledTimes(33)
+    expect(beeper.play).toHaveBeenLastCalledWith('quarter')
   })
 
-  it('respeta los cuartos de segundo y da prioridad al final sobre la pausa', () => {
+  it('da prioridad al cierre cuando el intervalo siguiente también dura menos de cinco segundos', () => {
     const { result, progress } = mount({
-      ...tabata, repeat: 1, hiit: [{ exercise: 'Salto', type: 'work', duration: 1 }],
+      ...tabata, repeat: 2, hiit: [{ exercise: 'Salto', type: 'work', duration: 2 }],
     })
     act(result.current.start)
-    for (let i = 1; i <= 3; i++) {
-      frame(i * 250 - 1)
-      expect(beeper.play).toHaveBeenCalledTimes(i - 1)
-      frame(i * 250)
-      expect(beeper.play).toHaveBeenCalledTimes(i)
-      expect(result.current.remainingSeconds).toBe(1)
-    }
-    now = 1001
+    frame(250)
+    frame(1000)
+    frame(2000)
+    frame(3000)
+    now = 4001
     act(result.current.pause)
     expect(result.current.status).toBe('finished')
     expect(progress()).toBe(1)
-    expect(beeper.play.mock.calls).toEqual([[false], [false], [false], [true]])
+    expect(beeper.play.mock.calls.flat()).toEqual(['tick', 'tick', 'finish', 'tick', 'finish'])
   })
 })

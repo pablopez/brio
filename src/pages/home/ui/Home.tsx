@@ -45,7 +45,7 @@ export function Home({ workouts, preferences, onStart, onEdit, onDelete, onImpor
     <div className="home">
       <header className="home-top">
         <Brand />
-        <button className="icon-btn relative border border-line bg-card" aria-label={t('Menú', 'Menu')}
+        <button className="icon-btn color-accent relative" aria-label={t('Menú', 'Menu')}
           aria-haspopup="dialog" aria-expanded={dialog === 'menu'} disabled={loading} onClick={() => setDialog('menu')}>
           <Menu size={24} aria-hidden="true" />
           {preferences.update && <span className="absolute top-0 right-0 size-2.5 rounded-full bg-accent" />}

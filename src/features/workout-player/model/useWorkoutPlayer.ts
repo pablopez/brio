@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useReducer, useRef, useState } from 'reac
 import { buildWorkoutTimeline, type WorkoutPayload } from '@/entities/workout'
 import { createBeeper } from '@/shared/lib/audio'
 import { runFrameLoop } from '@/shared/lib/clock'
-import { clockReducer, initialClock, readFrame } from './session'
+import { clockReducer, cueForFrame, initialClock, readFrame } from './session'
 
 /** Mount a new session when the workout changes. Editing can keep this one paused. */
 export function useWorkoutPlayer(workout: WorkoutPayload) {
@@ -22,9 +22,8 @@ export function useWorkoutPlayer(workout: WorkoutPayload) {
     const frame = readFrame(timeline, elapsedMs, previous.current.index)
     cursor.current = frame
     stageRef.current?.style.setProperty('--workout-progress', String(frame.progress))
-    for (let cue = previous.crossedMilestones + 1; cue <= frame.crossedMilestones; cue++) {
-      beeper.play(cue % 4 === 0)
-    }
+    const cue = cueForFrame(previous, frame)
+    if (cue && (!pausing || !frame.remainingSeconds)) beeper.play(cue)
 
     if (previous.current !== frame.current || previous.remainingSeconds !== frame.remainingSeconds) {
       setDisplay(frame)
@@ -47,6 +46,7 @@ export function useWorkoutPlayer(workout: WorkoutPayload) {
   function start() {
     if (clock.status !== 'ready') return
     beeper.unlock()
+    if (cursor.current.remainingSeconds <= 5) beeper.play('tick')
     dispatch({ type: 'start', now: performance.now() })
   }
 

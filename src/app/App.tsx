@@ -9,6 +9,7 @@ import { WorkoutSession } from '@/pages/workout-session'
 import { Dialog } from '@/shared/ui'
 import { I18nProvider, translateError, useI18n } from '@/shared/i18n'
 import { usePwa } from './pwa/usePwa'
+import { useOrientation } from './useOrientation'
 
 type View =
   | { page: 'home'; importCode?: string }
@@ -34,7 +35,7 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
     if (hash.startsWith('#import=')) window.history.replaceState(null, '', pathname + search)
   }, [])
   const [keepAwake, onKeepAwake] = useScreenPreference()
-  const preferences = { keepAwake, onKeepAwake, ...usePwa() }
+  const preferences = { keepAwake, onKeepAwake, ...useOrientation(), ...usePwa() }
   const goHome = () => setView({ page: 'home' })
   const start = (workout: StoredWorkout) => setView({ page: 'session', workout })
 
@@ -51,7 +52,10 @@ function Workspace({ repository }: { repository: WorkoutRepository }) {
   }, [repository, retry])
 
   const editing = view.page === 'editor' || (view.page === 'session' && view.editing)
-  useEffect(() => { window.scrollTo?.(0, 0) }, [view.page, editing])
+  useLayoutEffect(() => {
+    window.scrollTo?.(0, 0)
+    document.getElementById('root')?.scrollTo?.(0, 0)
+  }, [view.page, editing])
 
   async function save(payload: Routine, existing?: StoredWorkout, source?: StoredWorkout['source']) {
     const stored = await saveWorkout(repository, payload, existing, source)
